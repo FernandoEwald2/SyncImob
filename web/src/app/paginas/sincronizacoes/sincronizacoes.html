@@ -1,0 +1,88 @@
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+  <div>
+    <h1 class="titulo-pagina">Histórico de sincronizações</h1>
+    <p class="subtitulo-pagina">Cada leitura da OLX e cada envio ao catálogo fica registrado aqui.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <select class="form-select" [(ngModel)]="tipo" (ngModelChange)="carregar(1)" aria-label="Tipo">
+      <option value="">Todos</option>
+      <option value="ImportacaoOlx">Leitura OLX</option>
+      <option value="EnvioCatalogo">Envio ao catálogo</option>
+    </select>
+    <button class="btn btn-outline-primary" (click)="carregar()">Atualizar</button>
+  </div>
+</div>
+
+@if (lote(); as l) {
+  <div class="card-painel p-3 mb-3">
+    <div class="d-flex justify-content-between">
+      <h2 class="h6 fw-bold">Lote {{ l.handle }}</h2>
+      <button class="btn-close" aria-label="Fechar" (click)="lote.set(null)"></button>
+    </div>
+    <p class="mb-2">Status na Meta: <strong>{{ l.status || 'desconhecido' }}</strong> · {{ l.totalErros }} erro(s)</p>
+    @for (e of l.erros; track $index) {
+      <div class="small text-danger">{{ e.retailerId }}: {{ e.mensagem }}</div>
+    }
+    @for (a of l.avisos; track $index) {
+      <div class="small text-warning-emphasis">{{ a.retailerId }}: {{ a.mensagem }}</div>
+    }
+  </div>
+}
+
+<div class="card-painel">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Quando</th>
+          <th>Tipo</th>
+          <th>Resultado</th>
+          <th class="text-center">Lidos</th>
+          <th class="text-center">Novos</th>
+          <th class="text-center">Atualiz.</th>
+          <th class="text-center">Remov.</th>
+          <th class="text-center">Erros</th>
+          <th>Mensagem</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (log of resultado()?.items ?? []; track log.id) {
+          <tr>
+            <td class="text-nowrap">
+              {{ log.iniciadoEm | date: 'dd/MM/yy HH:mm' }}
+              <div><small class="text-muted">{{ log.automatica ? 'automática' : 'manual' }}</small></div>
+            </td>
+            <td>{{ rotuloTipo(log.tipo) }}</td>
+            <td>
+              @if (!log.finalizadoEm) {
+                <span class="badge text-bg-info">Executando</span>
+              } @else {
+                <span class="badge" [class.text-bg-success]="log.sucesso" [class.text-bg-danger]="!log.sucesso">
+                  {{ log.sucesso ? 'Sucesso' : 'Falhou' }}
+                </span>
+              }
+            </td>
+            <td class="text-center">{{ log.lidos }}</td>
+            <td class="text-center">{{ log.novos }}</td>
+            <td class="text-center">{{ log.atualizados }}</td>
+            <td class="text-center">{{ log.removidos }}</td>
+            <td class="text-center" [class.text-danger]="log.erros > 0">{{ log.erros }}</td>
+            <td>
+              <small>{{ log.mensagem }}</small>
+              @for (h of log.handlesLote; track h) {
+                <div><button class="btn btn-link btn-sm p-0" (click)="verLote(h)">Ver lote na Meta</button></div>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="9" class="text-center text-muted py-5">Nenhuma execução ainda.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (resultado(); as r) {
+    <div class="p-3 border-top">
+      <app-paginacao [pagina]="r.page" [totalPaginas]="r.totalPages" [totalItens]="r.totalItems" (mudarPagina)="carregar($event)" />
+    </div>
+  }
+</div>

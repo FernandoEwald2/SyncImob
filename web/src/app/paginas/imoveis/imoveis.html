@@ -1,0 +1,123 @@
+<div class="mb-4">
+  <h1 class="titulo-pagina">Imóveis da OLX</h1>
+  <p class="subtitulo-pagina">Tudo que foi lido da OLX. Escolha o que vai para o catálogo e ajuste título, descrição e preço.</p>
+</div>
+
+<div class="card-painel p-3 mb-3">
+  <form class="row g-2 align-items-end" (ngSubmit)="buscar()">
+    <div class="col-md-4">
+      <label class="form-label small mb-1" for="busca">Buscar</label>
+      <input id="busca" name="busca" class="form-control" placeholder="Título, código, bairro, cidade" [(ngModel)]="filtro.busca" />
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1" for="status">Status</label>
+      <select id="status" name="status" class="form-select" [(ngModel)]="filtro.status">
+        <option value="">Todos</option>
+        <option value="Sincronizado">No catálogo</option>
+        <option value="Pendente">Pendente</option>
+        <option value="Erro">Erro</option>
+        <option value="Ignorado">Ignorado</option>
+        <option value="RemovidoDoCatalogo">Fora do catálogo</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small mb-1" for="catalogo">Vai p/ catálogo</label>
+      <select id="catalogo" name="catalogo" class="form-select" [(ngModel)]="filtro.sincronizarNoCatalogo">
+        <option value="">Todos</option>
+        <option [ngValue]="true">Sim</option>
+        <option [ngValue]="false">Não</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <div class="form-check mb-2">
+        <input id="removidos" name="removidos" type="checkbox" class="form-check-input" [(ngModel)]="filtro.incluirRemovidos" />
+        <label class="form-check-label small" for="removidos">Incluir os que saíram da OLX</label>
+      </div>
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-primary" type="submit">Filtrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="card-painel p-3 mb-3">
+  <form class="row g-2 align-items-end" (ngSubmit)="importarUrl()">
+    <div class="col-md-10">
+      <label class="form-label small mb-1" for="url">Importar um anúncio avulso pela URL da OLX</label>
+      <input id="url" name="url" class="form-control" placeholder="https://sp.olx.com.br/.../imoveis/...-1234567890" [(ngModel)]="urlImportacao" />
+    </div>
+    <div class="col-md-2 d-grid">
+      <button class="btn btn-outline-primary" type="submit" [disabled]="importando() || !urlImportacao.trim()">
+        {{ importando() ? 'Importando...' : 'Importar' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<div class="card-painel">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th></th>
+          <th>Imóvel</th>
+          <th>Local</th>
+          <th class="text-end">Preço</th>
+          <th>Status</th>
+          <th class="text-center">Catálogo</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of resultado()?.items ?? []; track i.id) {
+          <tr [class.text-muted]="i.removidoNaOlx">
+            <td>
+              @if (i.imagens.length) {
+                <img class="miniatura" [src]="i.imagens[0]" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              } @else {
+                <div class="miniatura"></div>
+              }
+            </td>
+            <td>
+              <div class="fw-semibold">{{ i.tituloEfetivo }}</div>
+              <small class="text-muted">
+                Cód. {{ i.codigoOlx }} · {{ i.tipoNegocio ?? '—' }}
+                @if (i.removidoNaOlx) { · <span class="text-danger">saiu da OLX</span> }
+              </small>
+              @if (i.status === 'Erro' && i.ultimoErro) {
+                <div class="small text-danger">{{ i.ultimoErro }}</div>
+              }
+            </td>
+            <td><small>{{ i.bairro ?? '' }}{{ i.bairro && i.cidade ? ', ' : '' }}{{ i.cidade ?? '' }}</small></td>
+            <td class="text-end text-nowrap">{{ i.precoEfetivo != null ? (i.precoEfetivo | currency: 'BRL') : '—' }}</td>
+            <td><app-status-badge [status]="i.status" /></td>
+            <td class="text-center">
+              <div class="form-check form-switch d-inline-block mb-0">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  [checked]="i.sincronizarNoCatalogo"
+                  (change)="alternarCatalogo(i)"
+                  [attr.aria-label]="'Enviar ' + i.tituloEfetivo + ' ao catálogo'"
+                />
+              </div>
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" [routerLink]="i.id">Detalhes</a></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              Nenhum imóvel. Configure a OLX e clique em "Ler OLX" no dashboard.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (resultado(); as r) {
+    <div class="p-3 border-top">
+      <app-paginacao [pagina]="r.page" [totalPaginas]="r.totalPages" [totalItens]="r.totalItems" (mudarPagina)="mudarPagina($event)" />
+    </div>
+  }
+</div>

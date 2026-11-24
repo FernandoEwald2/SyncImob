@@ -1,0 +1,26 @@
+# Segredos
+.env
+*.env.local
+
+# .NET
+backend/bin/
+backend/obj/
+backend.Tests/bin/
+backend.Tests/obj/
+.vs/
+*.user
+TestResults/
+
+# Angular / Node
+web/node_modules/
+web/dist/
+web/.angular/
+web/.vscode/
+
+# Editor / SO
+*.swp
+*.tmp
+*.log
+*~
+.DS_Store
+Thumbs.db

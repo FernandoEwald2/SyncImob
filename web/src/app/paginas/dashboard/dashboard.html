@@ -1,0 +1,95 @@
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h1 class="titulo-pagina">Dashboard</h1>
+    <p class="subtitulo-pagina">Anúncios da OLX espelhados no catálogo do WhatsApp Business.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('importar')">
+      @if (executando() === 'importar') { <span class="spinner-border spinner-border-sm me-1"></span> }
+      1. Ler OLX
+    </button>
+    <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('enviar')">
+      @if (executando() === 'enviar') { <span class="spinner-border spinner-border-sm me-1"></span> }
+      2. Enviar ao catálogo
+    </button>
+    <button class="btn btn-primary" [disabled]="!!executando()" (click)="executar('completa')">
+      @if (executando() === 'completa') { <span class="spinner-border spinner-border-sm me-1"></span> }
+      Sincronizar tudo
+    </button>
+  </div>
+</div>
+
+@if (dados(); as d) {
+  @if (!d.olxConfigurada || !d.catalogoConfigurado) {
+    <div class="alert alert-warning">
+      <strong>Configuração incompleta.</strong>
+      @if (!d.olxConfigurada) { Falta informar de onde ler os anúncios da OLX. }
+      @if (!d.catalogoConfigurado) { Falta o ID do catálogo e o token da Meta. }
+      <a routerLink="../configuracoes" class="alert-link">Abrir configurações</a>
+    </div>
+  }
+
+  @if (d.sincronizacaoEmAndamento && !executando()) {
+    <div class="alert alert-info">Há uma sincronização em andamento no servidor.</div>
+  }
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+      <div class="card-painel indicador">
+        <span class="indicador-rotulo">Imóveis ativos</span>
+        <span class="indicador-valor">{{ d.totalImoveis }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card-painel indicador indicador--ok">
+        <span class="indicador-rotulo">No catálogo</span>
+        <span class="indicador-valor">{{ d.sincronizados }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card-painel indicador indicador--pendente">
+        <span class="indicador-rotulo">Pendentes</span>
+        <span class="indicador-valor">{{ d.pendentes }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card-painel indicador indicador--erro">
+        <span class="indicador-rotulo">Com erro</span>
+        <span class="indicador-valor">{{ d.comErro }}</span>
+      </div>
+    </div>
+    <div class="col-6 col-lg">
+      <div class="card-painel indicador">
+        <span class="indicador-rotulo">Saíram da OLX</span>
+        <span class="indicador-valor">{{ d.removidosNaOlx }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    @for (bloco of [{ titulo: 'Última leitura da OLX', log: d.ultimaImportacao }, { titulo: 'Último envio ao catálogo', log: d.ultimoEnvio }]; track bloco.titulo) {
+      <div class="col-lg-6">
+        <div class="card-painel p-3 h-100">
+          <h2 class="h6 fw-bold mb-3">{{ bloco.titulo }}</h2>
+          @if (bloco.log; as log) {
+            <p class="mb-1">
+              <span class="badge" [class.text-bg-success]="log.sucesso" [class.text-bg-danger]="!log.sucesso">
+                {{ log.sucesso ? 'Sucesso' : 'Falhou' }}
+              </span>
+              <small class="text-muted ms-2">
+                {{ log.iniciadoEm | date: 'dd/MM/yyyy HH:mm' }} {{ log.automatica ? '· automática' : '· manual' }}
+              </small>
+            </p>
+            <p class="mb-0">{{ log.mensagem }}</p>
+          } @else {
+            <p class="text-muted mb-0">Nunca executado.</p>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <p class="text-muted small mt-4 mb-0">
+    Sincronização automática: <strong>{{ d.sincronizacaoAutomatica ? 'ligada' : 'desligada' }}</strong>.
+  </p>
+}

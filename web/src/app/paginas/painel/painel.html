@@ -1,0 +1,56 @@
+<section class="painel-layout" [class.painel-layout--recolhido]="recolhido()">
+  <aside class="sidebar">
+    <div class="sidebar-topo">
+      <div class="sidebar-marca">
+        <span class="marca-icone">S</span>
+        @if (!recolhido()) {
+          <div>
+            <p class="marca-rotulo">OLX → WhatsApp</p>
+            <h1 class="marca-titulo">Sheila Imóveis</h1>
+          </div>
+        }
+      </div>
+      <button
+        type="button"
+        class="sidebar-toggle"
+        (click)="alternarMenu()"
+        [attr.aria-label]="recolhido() ? 'Expandir menu' : 'Recolher menu'"
+      >
+        {{ recolhido() ? '›' : '‹' }}
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Menu principal">
+      @for (item of menu; track item.rota) {
+        <a
+          class="nav-item"
+          [routerLink]="item.rota"
+          routerLinkActive="nav-item--ativo"
+          [attr.title]="recolhido() ? item.label : null"
+        >
+          <svg class="nav-icone" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icone"></path></svg>
+          @if (!recolhido()) {
+            <span class="nav-texto">{{ item.label }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="workspace">
+    <header class="workspace-header">
+      <h2 class="header-titulo">Painel de sincronização</h2>
+      <div class="header-acoes">
+        <div class="usuario">
+          <span class="usuario-avatar">{{ nomeUsuario().charAt(0) || '?' }}</span>
+          <span>{{ nomeUsuario() }}</span>
+        </div>
+        <button type="button" class="btn btn-light rounded-pill px-4" (click)="sair()">Sair</button>
+      </div>
+    </header>
+
+    <main class="workspace-conteudo">
+      <router-outlet />
+    </main>
+  </div>
+</section>

@@ -1,0 +1,24 @@
+.indicador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  height: 100%;
+  border-left: 4px solid #b8c7c3;
+}
+
+.indicador--ok { border-left-color: #25d366; }
+.indicador--pendente { border-left-color: #ffc107; }
+.indicador--erro { border-left-color: #dc3545; }
+
+.indicador-rotulo {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #5b7590;
+}
+
+.indicador-valor {
+  font-size: 1.9rem;
+  font-weight: 700;
+}

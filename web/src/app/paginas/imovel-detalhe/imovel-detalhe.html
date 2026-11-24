@@ -1,0 +1,98 @@
+<a routerLink="/painel/imoveis" class="btn btn-link px-0 mb-2">‹ Voltar para a lista</a>
+
+@if (imovel(); as i) {
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="titulo-pagina">{{ i.tituloEfetivo }}</h1>
+      <p class="subtitulo-pagina">
+        Cód. OLX {{ i.codigoOlx }} · ID no catálogo <code>{{ i.retailerId }}</code> ·
+        <app-status-badge [status]="i.status" />
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" [href]="i.urlAnuncio" target="_blank" rel="noopener noreferrer">Ver na OLX</a>
+      <button class="btn btn-outline-danger" (click)="inativar()">Inativar</button>
+    </div>
+  </div>
+
+  @if (i.status === 'Erro' && i.ultimoErro) {
+    <div class="alert alert-danger"><strong>Erro no último envio:</strong> {{ i.ultimoErro }}</div>
+  }
+  @if (i.removidoNaOlx) {
+    <div class="alert alert-secondary">Este anúncio não foi encontrado na última leitura da OLX.</div>
+  }
+
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card-painel p-3 mb-3">
+        @if (i.imagens.length) {
+          <img class="foto-principal" [src]="i.imagens[fotoAtual()]" alt="Foto do imóvel" referrerpolicy="no-referrer" />
+          <div class="d-flex flex-wrap gap-2 mt-2">
+            @for (img of i.imagens; track img; let idx = $index) {
+              <button type="button" class="btn p-0 border-0" (click)="fotoAtual.set(idx)" [attr.aria-label]="'Foto ' + (idx + 1)">
+                <img class="miniatura" [class.miniatura--ativa]="idx === fotoAtual()" [src]="img" alt="" loading="lazy" referrerpolicy="no-referrer" />
+              </button>
+            }
+          </div>
+        } @else {
+          <p class="text-muted mb-0">Anúncio sem fotos — a Meta exige pelo menos uma.</p>
+        }
+      </div>
+
+      <div class="card-painel p-3">
+        <h2 class="h6 fw-bold">Dados lidos da OLX</h2>
+        <dl class="row small mb-0">
+          <dt class="col-4">Preço</dt><dd class="col-8">{{ i.preco != null ? (i.preco | currency: 'BRL') : '—' }}</dd>
+          <dt class="col-4">Negócio</dt><dd class="col-8">{{ i.tipoNegocio ?? '—' }}</dd>
+          <dt class="col-4">Tipo</dt><dd class="col-8">{{ i.tipoImovel ?? '—' }}</dd>
+          <dt class="col-4">Local</dt><dd class="col-8">{{ i.bairro ?? '' }} {{ i.cidade ?? '' }} {{ i.uf ?? '' }}</dd>
+          <dt class="col-4">Quartos / Banh. / Vagas</dt><dd class="col-8">{{ i.quartos ?? '—' }} / {{ i.banheiros ?? '—' }} / {{ i.vagas ?? '—' }}</dd>
+          <dt class="col-4">Área</dt><dd class="col-8">{{ i.areaM2 != null ? i.areaM2 + ' m²' : '—' }}</dd>
+          <dt class="col-4">Lido em</dt><dd class="col-8">{{ i.ultimaImportacaoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          <dt class="col-4">Enviado em</dt><dd class="col-8">{{ (i.ultimaSincronizacaoEm | date: 'dd/MM/yyyy HH:mm') ?? '—' }}</dd>
+        </dl>
+        <hr />
+        <p class="small mb-0 descricao">{{ i.descricao ?? 'Sem descrição.' }}</p>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <form class="card-painel p-3 mb-3" [formGroup]="form" (ngSubmit)="salvar()">
+        <h2 class="h6 fw-bold">Como aparece no catálogo do WhatsApp</h2>
+        <p class="small text-muted">Deixe em branco para usar o valor da OLX.</p>
+
+        <div class="form-check form-switch mb-3">
+          <input id="sinc" class="form-check-input" type="checkbox" role="switch" formControlName="sincronizarNoCatalogo" />
+          <label class="form-check-label" for="sinc">Enviar este imóvel para o catálogo</label>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="titulo">Título</label>
+          <input id="titulo" class="form-control" formControlName="tituloPersonalizado" [placeholder]="i.titulo" maxlength="200" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="preco">Preço (R$)</label>
+          <input id="preco" type="number" min="0" step="0.01" class="form-control" formControlName="precoPersonalizado" [placeholder]="i.preco ?? 'Sem preço na OLX'" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="descricao">Descrição</label>
+          <textarea id="descricao" rows="7" class="form-control" formControlName="descricaoPersonalizada" placeholder="Descrição da OLX"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : 'Salvar' }}</button>
+      </form>
+
+      <form class="card-painel p-3" [formGroup]="formVinculo" (ngSubmit)="vincular()">
+        <h2 class="h6 fw-bold">Vincular a um produto que já existe no catálogo</h2>
+        <p class="small text-muted">
+          Se este imóvel já foi cadastrado à mão no catálogo do WhatsApp, informe o <em>ID do conteúdo</em> (retailer_id)
+          dele. Assim o produto existente passa a ser atualizado pela OLX em vez de criar um duplicado.
+          Você encontra os IDs na tela "Catálogo WhatsApp".
+        </p>
+        <div class="input-group">
+          <input class="form-control" formControlName="retailerId" placeholder="Ex.: 12345 ou apto-centro" />
+          <button class="btn btn-outline-primary" type="submit">{{ i.retailerIdVinculado ? 'Atualizar vínculo' : 'Vincular' }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,7 @@
+.mensagens {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1900;
+  width: min(420px, calc(100vw - 2rem));
+}

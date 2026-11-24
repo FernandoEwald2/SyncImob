@@ -1,0 +1,8 @@
+<div class="mensagens" aria-live="polite">
+  @for (m of servico.mensagens(); track m.id) {
+    <div class="alert alert-{{ m.tipo }} alert-dismissible shadow-sm mb-2" role="alert">
+      {{ m.texto }}
+      <button type="button" class="btn-close" aria-label="Fechar" (click)="servico.fechar(m.id)"></button>
+    </div>
+  }
+</div>

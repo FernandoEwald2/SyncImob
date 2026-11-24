@@ -1,0 +1,144 @@
+<div class="mb-4">
+  <h1 class="titulo-pagina">Configurações</h1>
+  <p class="subtitulo-pagina">De onde ler os anúncios da OLX e para qual catálogo do WhatsApp enviar.</p>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="salvar()">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card-painel p-3 h-100">
+        <h2 class="h6 fw-bold">1. OLX (origem)</h2>
+
+        <div class="mb-3">
+          <label class="form-label d-block">Ler anúncios de</label>
+          <div class="form-check form-check-inline">
+            <input id="fontePagina" class="form-check-input" type="radio" value="PaginaOlx" formControlName="tipoFonte" />
+            <label class="form-check-label" for="fontePagina">Página da OLX</label>
+          </div>
+          <div class="form-check form-check-inline">
+            <input id="fonteFeed" class="form-check-input" type="radio" value="FeedXml" formControlName="tipoFonte" />
+            <label class="form-check-label" for="fonteFeed">Feed XML (Canal Pro / CRM)</label>
+          </div>
+        </div>
+
+        @if (form.controls.tipoFonte.value === 'PaginaOlx') {
+          <div class="mb-3">
+            <label class="form-label" for="olxUrl">URL do perfil do anunciante ou de uma busca</label>
+            <input id="olxUrl" class="form-control" formControlName="olxUrl" placeholder="https://www.olx.com.br/perfil/..." />
+            <div class="form-text">
+              Abra a OLX, entre na página que lista todos os seus anúncios (perfil da loja/anunciante) e cole a URL aqui.
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label" for="maxPaginas">Máx. de páginas</label>
+              <input id="maxPaginas" type="number" min="1" max="50" class="form-control" formControlName="maxPaginas" />
+            </div>
+            <div class="col-6 d-flex align-items-end">
+              <div class="form-check">
+                <input id="detalhes" type="checkbox" class="form-check-input" formControlName="buscarDetalhes" />
+                <label class="form-check-label" for="detalhes">Abrir cada anúncio (descrição e todas as fotos)</label>
+              </div>
+            </div>
+          </div>
+        } @else {
+          <div class="mb-3">
+            <label class="form-label" for="feedXmlUrl">URL do feed XML (padrão VRSync)</label>
+            <input id="feedXmlUrl" class="form-control" formControlName="feedXmlUrl" placeholder="https://seu-crm.com.br/feed/olx.xml" />
+            <div class="form-text">É o mesmo arquivo que o seu CRM envia para o Canal Pro do Grupo OLX/ZAP.</div>
+          </div>
+        }
+
+        <button type="button" class="btn btn-outline-primary" (click)="testarOlx()" [disabled]="testando() === 'olx'">
+          {{ testando() === 'olx' ? 'Lendo a OLX...' : 'Salvar e testar leitura' }}
+        </button>
+
+        @if (previa(); as p) {
+          <div class="alert mt-3 mb-0" [class.alert-success]="p.quantidade > 0" [class.alert-warning]="p.quantidade === 0">
+            <strong>{{ p.quantidade }} anúncio(s) encontrados na primeira página.</strong>
+            <ul class="mb-0 small">
+              @for (t of p.titulos; track $index) { <li>{{ t }}</li> }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card-painel p-3 h-100">
+        <h2 class="h6 fw-bold">2. Catálogo do WhatsApp Business (destino)</h2>
+
+        <div class="mb-3">
+          <label class="form-label" for="catalogoId">ID do catálogo (Commerce Manager)</label>
+          <input id="catalogoId" class="form-control" formControlName="metaCatalogoId" placeholder="Ex.: 123456789012345" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="token">Token de acesso (usuário do sistema)</label>
+          <input id="token" type="password" class="form-control" formControlName="metaAccessToken" autocomplete="off"
+            [placeholder]="atual()?.tokenConfigurado ? 'Token salvo (' + atual()?.tokenFinal + ') — deixe vazio para manter' : 'Cole o token aqui'" />
+          <div class="form-text">Precisa da permissão <code>catalog_management</code>. O token fica só no servidor.</div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label" for="marca">Marca (campo "brand")</label>
+            <input id="marca" class="form-control" formControlName="marca" />
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="versao">Versão da Graph API</label>
+            <input id="versao" class="form-control" formControlName="metaApiVersao" />
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-outline-primary" (click)="testarMeta()" [disabled]="testando() === 'meta'">
+          {{ testando() === 'meta' ? 'Conectando...' : 'Salvar e testar conexão' }}
+        </button>
+
+        @if (catalogo(); as c) {
+          <div class="alert alert-success mt-3 mb-0">
+            Conectado ao catálogo <strong>{{ c.nome ?? c.id }}</strong> ({{ c.quantidadeProdutos ?? '?' }} produtos).
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card-painel p-3">
+        <h2 class="h6 fw-bold">3. Sincronização automática</h2>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-4">
+            <div class="form-check form-switch">
+              <input id="auto" class="form-check-input" type="checkbox" role="switch" formControlName="sincronizacaoAutomatica" />
+              <label class="form-check-label" for="auto">Ler a OLX e atualizar o catálogo sozinho</label>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label" for="intervalo">A cada (minutos)</label>
+            <input id="intervalo" type="number" min="15" max="1440" class="form-control" formControlName="intervaloMinutos" />
+          </div>
+          <div class="col-md-5 text-muted small">
+            @if (atual()?.ultimaExecucaoAutomaticaEm) {
+              Última execução automática: {{ atual()?.ultimaExecucaoAutomaticaEm | date: 'dd/MM/yyyy HH:mm' }}
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3">
+    <button type="submit" class="btn btn-primary px-4">Salvar configurações</button>
+  </div>
+</form>
+
+<form class="card-painel p-3 mt-4" style="max-width: 520px" [formGroup]="formSenha" (ngSubmit)="alterarSenha()">
+  <h2 class="h6 fw-bold">Alterar minha senha</h2>
+  <div class="mb-2">
+    <label class="form-label" for="senhaAtual">Senha atual</label>
+    <input id="senhaAtual" type="password" class="form-control" formControlName="senhaAtual" autocomplete="current-password" />
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="novaSenha">Nova senha (mín. 6 caracteres)</label>
+    <input id="novaSenha" type="password" class="form-control" formControlName="novaSenha" autocomplete="new-password" />
+  </div>
+  <button type="submit" class="btn btn-outline-primary">Alterar senha</button>
+</form>

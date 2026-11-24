@@ -1,0 +1,39 @@
+<div class="login-bg">
+  <div class="login-card card shadow-lg">
+    <div class="card-body">
+      <div class="brand">
+        <span class="brand-mark">S</span>
+        <span>OLX → WhatsApp</span>
+      </div>
+      <h1 class="title">Entrar</h1>
+      <p class="subtitle">Painel de sincronização dos imóveis da OLX com o catálogo do WhatsApp Business.</p>
+
+      @if (erro()) {
+        <div class="alert alert-danger" role="alert">{{ erro() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+        <div class="mb-3">
+          <label for="login" class="form-label">Usuário</label>
+          <input id="login" type="text" class="form-control" formControlName="login" autocomplete="username" />
+          @if (form.controls.login.touched && form.controls.login.invalid) {
+            <div class="field-error">Informe seu usuário.</div>
+          }
+        </div>
+        <div class="mb-4">
+          <label for="senha" class="form-label">Senha</label>
+          <input id="senha" type="password" class="form-control" formControlName="senha" autocomplete="current-password" />
+          @if (form.controls.senha.touched && form.controls.senha.invalid) {
+            <div class="field-error">Informe sua senha.</div>
+          }
+        </div>
+        <button type="submit" class="btn btn-entrar w-100" [disabled]="enviando()">
+          @if (enviando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          }
+          {{ enviando() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

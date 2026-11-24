@@ -1,0 +1,17 @@
+.foto-principal {
+  width: 100%;
+  max-height: 380px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background: #e3ece9;
+}
+
+.miniatura--ativa {
+  outline: 3px solid var(--cor-destaque);
+}
+
+.descricao {
+  white-space: pre-line;
+  max-height: 300px;
+  overflow: auto;
+}
