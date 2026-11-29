@@ -1,4 +1,4 @@
-# WhatsApp Sheila — OLX → Catálogo do WhatsApp Business
+# SyncImob — Canal Pro → Catálogo do WhatsApp Business
 
 Sistema que **lê os anúncios de imóveis publicados pelo Canal Pro** (ZAP Imóveis, OLX ou
 feed XML) e **mantém o catálogo do WhatsApp Business atualizado** com eles: cria os novos,
@@ -38,12 +38,18 @@ lote é conferido para marcar os itens rejeitados com a mensagem de erro da Meta
 | **Ler a ZAP Imóveis** | ✅ O Canal Pro publica o mesmo anúncio na OLX, ZAP e Viva Real. A ZAP bloqueia leitura por servidores (Cloudflare), então a leitura é feita **pelo navegador do usuário**: um favorito *Enviar ao painel* lê os dados estruturados públicos (schema.org) da página da imobiliária, passa pelas páginas de venda e aluguel com pausa de 1 s e entrega ao painel. Testado com `zapimoveis.com.br/imobiliaria/94880/`: 224 anúncios, todos com preço, fotos, bairro e descrição. |
 | **Imóveis no catálogo** | O WhatsApp só aceita catálogo de **produtos**. Cada imóvel vira um produto com título, preço, fotos (até 20), descrição com quartos/banheiros/vagas/área/bairro e link para o anúncio na OLX. |
 
+## Manual de uso
+
+O manual passo a passo, com as telas, fica em [web/public/documentos/Manual-SyncImob.pdf](web/public/documentos/Manual-SyncImob.pdf)
+e pode ser baixado no painel (botão **Manual (PDF)** no topo e link na tela de login). O PDF é gerado a partir de
+[docs/manual/manual.html](docs/manual/manual.html); o comando para gerar de novo está no começo desse arquivo.
+
 ---
 
 ## Estrutura de pastas
 
 ```
-WatsAppSheila/
+SyncImob/
 ├── backend/                     API .NET 9
 │   ├── Controllers/             Endpoints REST (leves, só delegam)
 │   ├── Services/                Regras de negócio (sincronização, imóveis, auth…)

@@ -1,0 +1,343 @@
+<!doctype html>
+<!--
+  Manual de uso do SyncImob. O PDF baixado no painel (web/public/documentos/Manual-SyncImob.pdf) é gerado
+  a partir deste arquivo. Para gerar de novo, no PowerShell, dentro de docs/manual:
+
+    & "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless --disable-gpu --no-pdf-header-footer `
+      --print-to-pdf="..\..\web\public\documentos\Manual-SyncImob.pdf" "file:///$((Resolve-Path manual.html).Path -replace '\\','/')"
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>SyncImob — Manual de uso</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2a36; font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: #0b2a5b; line-height: 1.25; }
+  h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 3px solid #25b74a; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; }
+  p { margin: 6px 0; }
+  .capitulo { page-break-before: always; }
+  .capa { height: 255mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .capa img { width: 120mm; }
+  .capa h1 { font-size: 26pt; margin: 18px 0 4px; }
+  .capa .sub { font-size: 13pt; color: #4a5a6a; }
+  .capa .rodape { margin-top: 40mm; font-size: 9.5pt; color: #6b7a88; }
+  .sumario ol { font-size: 11.5pt; line-height: 2; }
+  figure { margin: 10px 0 14px; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #d5dde5; border-radius: 6px; }
+  figcaption { font-size: 9pt; color: #5b6b7a; margin-top: 4px; text-align: center; }
+  .passos { counter-reset: passo; list-style: none; padding: 0; margin: 8px 0; }
+  .passos > li { counter-increment: passo; position: relative; padding: 4px 0 4px 36px; page-break-inside: avoid; }
+  .passos > li::before { content: counter(passo); position: absolute; left: 0; top: 4px; width: 24px; height: 24px; border-radius: 50%;
+    background: #0b2a5b; color: #fff; font-weight: 700; font-size: 10pt; display: flex; align-items: center; justify-content: center; }
+  .dica, .atencao, .info { border-radius: 6px; padding: 8px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .dica { background: #eafaf0; border-left: 4px solid #25b74a; }
+  .atencao { background: #fff5e6; border-left: 4px solid #f0a020; }
+  .info { background: #eaf2fd; border-left: 4px solid #1a6ee0; }
+  .dica b:first-child, .atencao b:first-child, .info b:first-child { display: block; margin-bottom: 2px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.8pt; page-break-inside: auto; }
+  th, td { border: 1px solid #d5dde5; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #f0f4f8; color: #0b2a5b; }
+  tr { page-break-inside: avoid; }
+  .botao { display: inline-block; padding: 0 7px; border-radius: 4px; background: #0f8a78; color: #fff; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  .menu { font-weight: 700; color: #0b5e54; }
+  .fluxo { display: flex; align-items: stretch; gap: 6px; margin: 12px 0; }
+  .fluxo div { flex: 1; background: #f0f4f8; border-radius: 6px; padding: 8px; text-align: center; font-size: 9.5pt; }
+  .fluxo div b { display: block; color: #0b2a5b; font-size: 10.5pt; }
+  .fluxo span { align-self: center; color: #25b74a; font-weight: 700; font-size: 14pt; }
+  .check li { list-style: "☐  "; margin: 3px 0; }
+  .ilustr { font-style: italic; }
+</style>
+</head>
+<body>
+
+<section class="capa">
+  <img src="img/logo.png" alt="SyncImob">
+  <h1>Manual de uso</h1>
+  <p class="sub">Seus imóveis do Canal Pro no catálogo do WhatsApp Business,<br>passo a passo.</p>
+  <p class="rodape">Painel: https://imoveis.localinfo.com.br · Versão de novembro de 2026</p>
+</section>
+
+<section class="capitulo sumario">
+  <h2>Sumário</h2>
+  <ol>
+    <li>O que é o SyncImob</li>
+    <li>Antes de começar</li>
+    <li>Entrando no painel</li>
+    <li>Configuração inicial (feita uma única vez)</li>
+    <li>Trazendo os anúncios da ZAP Imóveis</li>
+    <li>Conferindo os imóveis antes de enviar</li>
+    <li>Evitando imóveis duplicados no catálogo</li>
+    <li>Enviando ao catálogo do WhatsApp</li>
+    <li>Acompanhando o histórico</li>
+    <li>Rotina recomendada</li>
+    <li>Dúvidas e problemas comuns</li>
+  </ol>
+</section>
+
+<section class="capitulo">
+  <h2>1. O que é o SyncImob</h2>
+  <p>O SyncImob mantém o <b>catálogo do WhatsApp Business</b> da imobiliária sempre igual aos anúncios publicados no
+  <b>Canal Pro</b>. Você cadastra o imóvel uma vez só, no Canal Pro, como já faz hoje, e o SyncImob leva esse imóvel
+  para o catálogo do WhatsApp com fotos, preço, descrição e link do anúncio.</p>
+
+  <div class="fluxo">
+    <div><b>Canal Pro</b>você cadastra o imóvel</div><span>→</span>
+    <div><b>ZAP Imóveis</b>o anúncio é publicado</div><span>→</span>
+    <div><b>SyncImob</b>lê os anúncios e mostra para você conferir</div><span>→</span>
+    <div><b>WhatsApp</b>o imóvel aparece no catálogo</div>
+  </div>
+
+  <h3>O que ele faz por você</h3>
+  <ul>
+    <li><b>Cria</b> no catálogo os imóveis novos.</li>
+    <li><b>Atualiza</b> preço, fotos e descrição quando você muda o anúncio.</li>
+    <li><b>Retira</b> do catálogo os imóveis que saíram do ar (vendidos, alugados ou removidos).</li>
+    <li><b>Não duplica</b>: antes de criar um produto, confere se o imóvel já está no catálogo (por exemplo, cadastrado à mão).</li>
+    <li>Envia só o que mudou, então cada atualização é rápida.</li>
+  </ul>
+
+  <div class="info"><b>Por que a leitura é feita pelo navegador?</b>
+  A ZAP Imóveis bloqueia leituras automáticas feitas por servidores. Por isso o SyncImob usa um botão na barra de
+  favoritos do seu navegador: você abre a página da imobiliária na ZAP, clica no botão, e ele copia os anúncios
+  públicos para o painel. É só um clique, e você vê tudo antes de importar.</div>
+</section>
+
+<section class="capitulo">
+  <h2>2. Antes de começar</h2>
+  <p>Você vai precisar de:</p>
+  <table>
+    <tr><th style="width:34%">Item</th><th>Para que serve</th></tr>
+    <tr><td><b>Usuário e senha do painel</b></td><td>Entregues pelo administrador do sistema. Você troca a senha no primeiro acesso.</td></tr>
+    <tr><td><b>Navegador Google Chrome ou Microsoft Edge</b> no computador</td><td>Para usar o botão <b>Enviar ao painel</b> na barra de favoritos. Não funciona no celular.</td></tr>
+    <tr><td><b>Endereço da imobiliária na ZAP</b></td><td>A página que lista todos os seus anúncios, por exemplo <code>zapimoveis.com.br/imobiliaria/94880/</code>.</td></tr>
+    <tr><td><b>Catálogo no Gerenciador de Comércio da Meta</b>, conectado ao WhatsApp Business</td><td>É para onde os imóveis vão. Precisa estar no Gerenciador de Comércio (Commerce Manager): o catálogo criado só pelo aplicativo do celular não permite integração.</td></tr>
+    <tr><td><b>ID do catálogo e token de acesso</b></td><td>Os dois códigos que ligam o SyncImob ao catálogo. O passo a passo para conseguir está no capítulo 4.</td></tr>
+  </table>
+  <div class="dica"><b>Custo</b>A ligação com o catálogo do WhatsApp é gratuita: a Meta não cobra pelo uso do catálogo.</div>
+</section>
+
+<section class="capitulo">
+  <h2>3. Entrando no painel</h2>
+  <ol class="passos">
+    <li>Abra o navegador e acesse <b>https://imoveis.localinfo.com.br</b>.</li>
+    <li>Digite seu <b>usuário</b> e sua <b>senha</b> e clique em <span class="botao">Entrar</span>.</li>
+    <li>No primeiro acesso, troque a senha: menu <span class="menu">Configurações</span>, quadro <b>Alterar minha senha</b>, no fim da página.</li>
+  </ol>
+  <figure><img src="img/01-login.jpg"><figcaption>Tela de entrada. O link “Baixar o manual de uso (PDF)” traz este manual.</figcaption></figure>
+
+  <h3>Conhecendo o painel</h3>
+  <p>Depois de entrar, o menu da esquerda leva a todas as telas:</p>
+  <table>
+    <tr><th style="width:25%">Menu</th><th>O que tem lá</th></tr>
+    <tr><td class="menu">Dashboard</td><td>Resumo: quantos imóveis existem, quantos já estão no catálogo, pendentes e com erro. Também tem os botões de leitura e envio.</td></tr>
+    <tr><td class="menu">Imóveis</td><td>Todos os imóveis lidos da ZAP. Aqui você escolhe o que vai para o catálogo e ajusta título, preço e descrição.</td></tr>
+    <tr><td class="menu">Catálogo WhatsApp</td><td>O que está hoje no catálogo da Meta e a conferência de duplicados.</td></tr>
+    <tr><td class="menu">Sincronizações</td><td>Histórico de cada leitura e cada envio, com os erros, se houver.</td></tr>
+    <tr><td class="menu">Configurações</td><td>Origem dos anúncios, dados do catálogo, envio automático e troca de senha.</td></tr>
+  </table>
+  <p>No alto, à direita, ficam o botão <b>Manual (PDF)</b>, que baixa este manual, e o botão <b>Sair</b>.</p>
+  <figure><img src="img/02-dashboard-inicio.jpg"><figcaption>Dashboard no primeiro acesso, ainda sem imóveis. O aviso amarelo some quando o catálogo estiver configurado.</figcaption></figure>
+</section>
+
+<section class="capitulo">
+  <h2>4. Configuração inicial (feita uma única vez)</h2>
+  <p>Abra o menu <span class="menu">Configurações</span>. A tela tem três quadros:</p>
+  <figure><img src="img/03-config-origem.jpg"><figcaption>Configurações: 1. origem dos anúncios, 2. catálogo do WhatsApp e 3. sincronização automática.</figcaption></figure>
+
+  <h3>4.1 Origem dos anúncios e botão “Enviar ao painel”</h3>
+  <ol class="passos">
+    <li>No quadro <b>1. Anúncios (origem)</b>, marque <b>ZAP Imóveis (botão no navegador)</b>.</li>
+    <li>Deixe a barra de favoritos do navegador visível. Se ela estiver escondida, aperte <b>Ctrl + Shift + B</b>.</li>
+    <li>Clique no botão verde <span class="botao">Enviar ao painel</span>, <b>segure</b>, e <b>arraste</b> até a barra de favoritos. Solte. Pronto: o botão fica salvo no navegador.</li>
+    <li>Clique em <span class="botao">Salvar configurações</span>, no fim da página.</li>
+  </ol>
+  <div class="atencao"><b>Importante</b>Só arrastar funciona. Se você clicar no botão <b>Enviar ao painel</b> aqui dentro do painel, nada acontece: ele só funciona na página da ZAP. Se você usar outro computador ou navegador, arraste o botão de novo nele.</div>
+
+  <h3>4.2 Catálogo do WhatsApp Business</h3>
+  <p>Este passo costuma ser feito uma vez, por quem administra a conta da Meta (Facebook) da imobiliária.</p>
+  <ol class="passos">
+    <li>Acesse <b>business.facebook.com</b> e abra o <b>Gerenciador de Comércio</b>. Crie ou abra o catálogo do tipo <b>E-commerce</b> e conecte-o ao WhatsApp Business.</li>
+    <li>Copie o <b>ID do catálogo</b> (aparece nas configurações do catálogo) e cole no campo <b>ID do catálogo</b> do painel.</li>
+    <li>Na Meta, vá em <b>Configurações do negócio → Usuários → Usuários do sistema</b>. Crie um usuário do sistema com função <b>Admin</b>, clique em <b>Adicionar ativos</b> e dê acesso total ao catálogo.</li>
+    <li>Ainda nesse usuário, clique em <b>Gerar novo token</b>. Escolha um app da sua conta (pode criar um gratuito em developers.facebook.com), marque a permissão <b>catalog_management</b> e a validade <b>Nunca</b>.</li>
+    <li>Copie o token e cole no campo <b>Token de acesso</b> do painel.</li>
+    <li>Em <b>Marca</b>, escreva o nome da imobiliária (vai no campo “marca” de cada produto).</li>
+    <li>Clique em <span class="botao">Salvar e testar conexão</span>. O painel confirma se conseguiu acessar o catálogo.</li>
+  </ol>
+  <div class="dica"><b>Segurança</b>O token fica guardado só no servidor e nunca aparece de novo na tela. Para trocá-lo, cole um novo. Deixar o campo em branco mantém o atual.</div>
+
+  <h3>4.3 Sincronização automática</h3>
+  <p>No quadro <b>3. Sincronização automática</b>, ligue a chave e escolha o intervalo (mínimo de 15 minutos).
+  O painel passa a enviar ao WhatsApp, sozinho, tudo o que mudou. A <b>leitura</b> da ZAP continua sendo feita por
+  você, com o botão do navegador (capítulo 5), porque a ZAP não permite leitura automática.</p>
+</section>
+
+<section class="capitulo">
+  <h2>5. Trazendo os anúncios da ZAP Imóveis</h2>
+  <p>Faça isto sempre que cadastrar, alterar ou retirar imóveis no Canal Pro. Espere alguns minutos depois de
+  publicar no Canal Pro, que é o tempo de o anúncio aparecer na ZAP.</p>
+  <ol class="passos">
+    <li>No navegador em que você instalou o favorito, abra a página da imobiliária na ZAP: <b>zapimoveis.com.br/imobiliaria/94880/</b>.</li>
+    <li>Com a página carregada, clique no favorito <b>Enviar ao painel</b> na barra de favoritos.</li>
+    <li>O botão passa por todas as páginas de venda e de aluguel, com uma pequena pausa entre elas. Aguarde: com cerca de 200 anúncios, leva menos de um minuto.</li>
+    <li>O painel abre numa janela nova mostrando quantos anúncios foram recebidos. Confira e clique em <span class="botao">Importar anúncios</span>.</li>
+    <li>Pronto: o painel informa quantos imóveis são <b>novos</b>, quantos foram <b>alterados</b> e quantos <b>saíram do ar</b>.</li>
+  </ol>
+  <figure><img src="img/06-zap-imobiliaria.jpg"><figcaption>Página da imobiliária na ZAP Imóveis. Com ela aberta, clique no favorito “Enviar ao painel”.</figcaption></figure>
+  <figure><img src="img/07-importar-recebido.jpg"><figcaption>Anúncios recebidos pelo painel: confira a quantidade e clique em “Importar anúncios”.</figcaption></figure>
+  <figure><img src="img/08-importar-concluido.jpg"><figcaption>Importação concluída, com o resumo do que mudou.</figcaption></figure>
+  <div class="atencao"><b>A janela do painel não abriu?</b>O navegador pode ter bloqueado a janela nova. Clique no aviso de
+  “pop-up bloqueado”, perto da barra de endereço, escolha <b>Sempre permitir pop-ups de zapimoveis.com.br</b> e clique
+  no favorito de novo. Se o painel pedir login, entre e clique no favorito outra vez.</div>
+  <div class="info"><b>Importar não envia ao WhatsApp</b>Importar só atualiza a lista do painel. Nada vai para o catálogo
+  até você enviar (capítulo 8) ou até a sincronização automática rodar. Assim dá tempo de conferir.</div>
+</section>
+
+<section class="capitulo">
+  <h2>6. Conferindo os imóveis antes de enviar</h2>
+  <h3>Dashboard</h3>
+  <p>Depois da importação, o <span class="menu">Dashboard</span> mostra o resumo:</p>
+  <table>
+    <tr><th style="width:25%">Quadro</th><th>Significado</th></tr>
+    <tr><td><b>Imóveis ativos</b></td><td>Anúncios que estão no ar na ZAP.</td></tr>
+    <tr><td><b>No catálogo</b></td><td>Já estão no WhatsApp e atualizados.</td></tr>
+    <tr><td><b>Pendentes</b></td><td>Novos ou alterados, esperando o próximo envio.</td></tr>
+    <tr><td><b>Com erro</b></td><td>A Meta recusou ou o painel segurou o envio (por exemplo, um possível duplicado). Veja o motivo no detalhe do imóvel.</td></tr>
+    <tr><td><b>Saíram do ar</b></td><td>Não estão mais na ZAP. No próximo envio, saem do catálogo.</td></tr>
+  </table>
+  <figure><img src="img/09-dashboard-com-imoveis.jpg"><figcaption>Dashboard depois de importar 226 anúncios da ZAP.</figcaption></figure>
+
+  <h3>Lista de imóveis</h3>
+  <p>No menu <span class="menu">Imóveis</span> estão todos os imóveis lidos. Você pode:</p>
+  <ul>
+    <li><b>Buscar</b> por título, código, bairro ou cidade, e filtrar por status;</li>
+    <li>usar a chave da coluna <b>Catálogo</b> para decidir se o imóvel vai ou não para o WhatsApp;</li>
+    <li>clicar em <span class="botao">Detalhes</span> para ver fotos e ajustar o anúncio.</li>
+  </ul>
+  <figure><img src="img/10-imoveis.jpg"><figcaption>Lista de imóveis com foto, local, preço, status e a chave “Catálogo”.</figcaption></figure>
+
+  <h3>Detalhe do imóvel</h3>
+  <p>Na tela de detalhe, à esquerda, ficam as fotos e os dados lidos da ZAP. À direita, em
+  <b>Como aparece no catálogo do WhatsApp</b>, você pode trocar o <b>título</b>, o <b>preço</b> e a <b>descrição</b>
+  só no WhatsApp, sem mexer no anúncio do Canal Pro. Deixe em branco para usar o texto do anúncio. Clique em
+  <span class="botao">Salvar</span>.</p>
+  <figure><img src="img/11-imovel-detalhe.jpg"><figcaption>Detalhe do imóvel: fotos, dados do portal e ajustes para o catálogo.</figcaption></figure>
+  <ul>
+    <li><b>Ver anúncio</b> abre o anúncio original na ZAP.</li>
+    <li><b>Inativar</b> retira o imóvel do catálogo e o ignora nas próximas leituras, até você ativar de novo.</li>
+    <li>O quadro <b>Vincular a um produto que já existe no catálogo</b> serve para ligar o imóvel a um produto já cadastrado à mão (veja o capítulo 7).</li>
+  </ul>
+</section>
+
+<section class="capitulo">
+  <h2>7. Evitando imóveis duplicados no catálogo</h2>
+  <p>Se o catálogo do WhatsApp já tinha imóveis cadastrados à mão, faça esta conferência <b>antes do primeiro
+  envio</b>. Assim o mesmo imóvel não aparece duas vezes para o cliente.</p>
+  <ol class="passos">
+    <li>Abra o menu <span class="menu">Catálogo WhatsApp</span> e clique em <span class="botao">Conferir agora</span>.</li>
+    <li>O painel compara cada imóvel ainda não enviado com os produtos que já estão no catálogo e mostra os pares parecidos, lado a lado, com uma nota de semelhança de 0 a 100%.</li>
+    <li>Para cada par:
+      <ul>
+        <li>se for <b>o mesmo imóvel</b>, deixe marcado. Pares com 80% ou mais já vêm marcados;</li>
+        <li>se for <b>outro imóvel</b>, clique em <b>É outro imóvel</b>.</li>
+      </ul></li>
+    <li>Clique em <span class="botao">Vincular selecionados</span>. O produto que já existe passa a ser atualizado pelo anúncio da ZAP, sem criar outro.</li>
+  </ol>
+  <figure><img src="img/14-conferencia-duplicados.jpg"><figcaption class="ilustr">Conferência de duplicados. Imagem ilustrativa: os produtos do catálogo à direita são exemplos.</figcaption></figure>
+
+  <h3>Como a nota de semelhança é calculada</h3>
+  <table>
+    <tr><th>O painel compara</th><th style="width:22%">Pontos</th></tr>
+    <tr><td>Código do anúncio no ID ou no link do produto</td><td>100 (certeza)</td></tr>
+    <tr><td>Mesmo preço / preço até 5% diferente</td><td>+35 / +20</td></tr>
+    <tr><td>Palavras do nome do produto presentes no imóvel</td><td>até +40</td></tr>
+    <tr><td>Mesma área (m²) citada no nome</td><td>+15</td></tr>
+    <tr><td>Mesmo bairro</td><td>+10</td></tr>
+  </table>
+  <div class="dica"><b>Proteção automática</b>Mesmo que você esqueça de conferir, o envio faz a mesma verificação. Um imóvel
+  que pode ser duplicado <b>não é enviado</b>: ele fica <b>Com erro</b>, com a mensagem “Pode já estar no catálogo
+  como …”, até você vincular ou confirmar que é outro imóvel.</div>
+  <figure><img src="img/13-catalogo.jpg"><figcaption class="ilustr">Tela do catálogo do WhatsApp. Imagem ilustrativa.</figcaption></figure>
+</section>
+
+<section class="capitulo">
+  <h2>8. Enviando ao catálogo do WhatsApp</h2>
+  <p>No <span class="menu">Dashboard</span> há três botões:</p>
+  <table>
+    <tr><th style="width:30%">Botão</th><th>O que faz</th></tr>
+    <tr><td><b>1. Ler da ZAP (favorito)</b></td><td>Lembra como ler os anúncios: pelo favorito na página da ZAP (capítulo 5).</td></tr>
+    <tr><td><b>2. Enviar ao catálogo</b></td><td>Envia ao WhatsApp tudo o que está pendente: cria os novos, atualiza os alterados e retira os que saíram do ar.</td></tr>
+    <tr><td><b>Sincronizar tudo</b></td><td>Faz a leitura (quando a origem permite) e o envio em seguida.</td></tr>
+  </table>
+  <ol class="passos">
+    <li>Depois de importar e conferir, clique em <span class="botao">2. Enviar ao catálogo</span>.</li>
+    <li>Aguarde a mensagem de conclusão. Com muitos imóveis, pode levar alguns minutos.</li>
+    <li>Confira os quadros do Dashboard: os imóveis passam de <b>Pendentes</b> para <b>No catálogo</b>.</li>
+    <li>Abra o WhatsApp Business no celular (<b>Ferramentas comerciais → Catálogo</b>) para ver os imóveis.</li>
+  </ol>
+  <div class="info"><b>A Meta revisa cada produto</b>Depois do envio, a Meta pode levar de alguns minutos a algumas horas
+  para aprovar os produtos. Se ela recusar algum, o motivo aparece no detalhe do imóvel e no histórico.</div>
+  <div class="dica"><b>A página deu erro ou demorou?</b>O envio continua rodando no servidor mesmo se a página parar de
+  esperar. Aguarde alguns minutos e confira o resultado em <span class="menu">Sincronizações</span>.</div>
+  <h3>O que vai para o WhatsApp</h3>
+  <p>Cada imóvel vira um produto com: título, preço, até 20 fotos, descrição com quartos, banheiros, vagas, área e
+  bairro, e o link do anúncio. As fotos são pedidas à ZAP no formato JPEG, que é o formato aceito pela Meta.</p>
+  <figure><img src="img/12-imovel-no-catalogo.jpg"><figcaption>No detalhe, a chave “Enviar este imóvel para o catálogo” decide se ele vai para o WhatsApp.</figcaption></figure>
+</section>
+
+<section class="capitulo">
+  <h2>9. Acompanhando o histórico</h2>
+  <p>O menu <span class="menu">Sincronizações</span> lista cada leitura e cada envio: data, quem iniciou (manual ou
+  automático), resultado e a quantidade de imóveis criados, alterados, retirados e com erro.</p>
+  <figure><img src="img/15-historico.jpg"><figcaption>Histórico de sincronizações.</figcaption></figure>
+  <p>Quando um envio tiver erros, abra o imóvel em <span class="menu">Imóveis</span> (filtre o status por <b>Erro</b>)
+  para ler a mensagem. Corrija o motivo (por exemplo, falta de foto ou preço) e envie de novo.</p>
+</section>
+
+<section class="capitulo">
+  <h2>10. Rotina recomendada</h2>
+  <h3>Sempre que mexer em imóveis no Canal Pro</h3>
+  <ul class="check">
+    <li>Esperar alguns minutos até a mudança aparecer na ZAP.</li>
+    <li>Abrir a página da imobiliária na ZAP e clicar no favorito <b>Enviar ao painel</b>.</li>
+    <li>Clicar em <b>Importar anúncios</b> e conferir o resumo (novos, alterados, saíram do ar).</li>
+    <li>Se houver imóveis novos, dar uma olhada nos títulos e preços em <b>Imóveis</b>.</li>
+    <li>Clicar em <b>2. Enviar ao catálogo</b>. Com a sincronização automática ligada, esse passo é feito sozinho.</li>
+  </ul>
+  <h3>Uma vez por semana</h3>
+  <ul class="check">
+    <li>Olhar o quadro <b>Com erro</b> do Dashboard e resolver o que estiver pendente.</li>
+    <li>Conferir no celular se o catálogo do WhatsApp está como esperado.</li>
+  </ul>
+  <h3>Só na primeira vez</h3>
+  <ul class="check">
+    <li>Trocar a senha do painel.</li>
+    <li>Instalar o favorito <b>Enviar ao painel</b>.</li>
+    <li>Preencher o ID do catálogo e o token da Meta.</li>
+    <li>Fazer a <b>conferência de duplicados</b> antes do primeiro envio.</li>
+  </ul>
+</section>
+
+<section class="capitulo">
+  <h2>11. Dúvidas e problemas comuns</h2>
+  <table>
+    <tr><th style="width:36%">Situação</th><th>O que fazer</th></tr>
+    <tr><td>Cliquei no favorito e nada aconteceu.</td><td>Confira se você está na página da imobiliária na ZAP (e não no painel) e se ela terminou de carregar. Libere os pop-ups da ZAP no navegador e clique de novo.</td></tr>
+    <tr><td>Apareceu um aviso de verificação (“Confirme que você é humano”) na ZAP.</td><td>Faça a verificação normalmente, espere a página carregar e clique no favorito de novo.</td></tr>
+    <tr><td>O painel abriu pedindo login.</td><td>Entre com seu usuário e senha, volte à aba da ZAP e clique no favorito outra vez.</td></tr>
+    <tr><td>Troquei de computador ou de navegador.</td><td>Entre no painel nesse navegador e arraste o botão <b>Enviar ao painel</b> de novo (capítulo 4.1).</td></tr>
+    <tr><td>Um imóvel que já vendi continua no WhatsApp.</td><td>Retire o anúncio no Canal Pro, importe da ZAP de novo e envie ao catálogo. Para tirar na hora, use <b>Inativar</b> no detalhe do imóvel e envie.</td></tr>
+    <tr><td>Quero um imóvel só no portal, sem ir para o WhatsApp.</td><td>Desligue a chave <b>Catálogo</b> na lista de imóveis (ou <b>Enviar este imóvel para o catálogo</b> no detalhe).</td></tr>
+    <tr><td>Imóvel com erro “Pode já estar no catálogo como …”.</td><td>É a proteção contra duplicados. Vá em <b>Catálogo WhatsApp → Conferir agora</b> e vincule, ou clique em <b>É outro imóvel</b>.</td></tr>
+    <tr><td>“Salvar e testar conexão” deu erro.</td><td>Confira o ID do catálogo e se o token tem a permissão <b>catalog_management</b> e acesso ao catálogo. Gere um token novo se for preciso.</td></tr>
+    <tr><td>A Meta recusou um produto.</td><td>Leia o motivo no detalhe do imóvel. Os mais comuns são foto inválida ou texto que fere as políticas de comércio da Meta. Ajuste e envie de novo.</td></tr>
+    <tr><td>Esqueci a senha do painel.</td><td>Peça ao administrador do sistema para redefinir.</td></tr>
+  </table>
+  <div class="info"><b>Precisa de ajuda?</b>Entre em contato com o administrador do sistema e informe o horário do problema e o que aparece em <span class="menu">Sincronizações</span>.</div>
+</section>
+
+</body>
+</html>

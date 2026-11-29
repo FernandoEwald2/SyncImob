@@ -78,7 +78,7 @@ builder.Services.AddControllers()
 
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "WhatsApp Sheila - OLX → Catálogo", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "SyncImob - Canal Pro → Catálogo do WhatsApp", Version = "v1" });
     c.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, "backend.xml"));
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {

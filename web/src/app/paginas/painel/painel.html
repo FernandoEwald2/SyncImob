@@ -2,11 +2,11 @@
   <aside class="sidebar">
     <div class="sidebar-topo">
       <div class="sidebar-marca">
-        <span class="marca-icone">S</span>
+        <img class="marca-icone" src="logo-icone.png" alt="SyncImob" />
         @if (!recolhido()) {
           <div>
             <p class="marca-rotulo">Canal Pro → WhatsApp</p>
-            <h1 class="marca-titulo">Sheila Imóveis</h1>
+            <h1 class="marca-titulo">SyncImob</h1>
           </div>
         }
       </div>
@@ -45,6 +45,7 @@
           <span class="usuario-avatar">{{ nomeUsuario().charAt(0) || '?' }}</span>
           <span>{{ nomeUsuario() }}</span>
         </div>
+        <a class="btn btn-outline-secondary rounded-pill px-3" href="documentos/Manual-SyncImob.pdf" download="Manual-SyncImob.pdf" title="Baixar o manual de uso em PDF">Manual (PDF)</a>
         <button type="button" class="btn btn-light rounded-pill px-4" (click)="sair()">Sair</button>
       </div>
     </header>

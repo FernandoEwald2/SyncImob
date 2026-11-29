@@ -72,14 +72,14 @@ namespace backend.Tests
         public void MetaProdutoBuilder_MontaCamposObrigatorios()
         {
             var imovel = NovoImovel();
-            var item = MetaProdutoBuilder.MontarAtualizacao(imovel, new Configuracao { Marca = "Sheila Imóveis" });
+            var item = MetaProdutoBuilder.MontarAtualizacao(imovel, new Configuracao { Marca = "SyncImob" });
 
             Assert.Equal("UPDATE", item.Metodo);
             Assert.Equal("olx-123456789", item.Dados["id"]);
             Assert.Equal("500000.00 BRL", item.Dados["price"]);
             Assert.Equal("https://img.olx.com.br/1.jpg", item.Dados["image_link"]);
             Assert.Equal("https://img.olx.com.br/2.jpg", item.Dados["additional_image_link"]);
-            Assert.Equal("Sheila Imóveis", item.Dados["brand"]);
+            Assert.Equal("SyncImob", item.Dados["brand"]);
             Assert.Contains("3 quarto(s)", (string)item.Dados["description"]!);
         }
 

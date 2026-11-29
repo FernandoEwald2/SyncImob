@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <UserSecretsId>whatsappsheila-backend</UserSecretsId>
+    <UserSecretsId>syncimob-backend</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

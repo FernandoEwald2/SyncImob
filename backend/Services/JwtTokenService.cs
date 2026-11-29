@@ -8,8 +8,8 @@ namespace backend.Services
 {
     public class JwtTokenService : IJwtTokenService
     {
-        public const string JwtIssuer = "whatsappsheila";
-        public const string JwtAudience = "whatsappsheila-painel";
+        public const string JwtIssuer = "syncimob";
+        public const string JwtAudience = "syncimob-painel";
         private static readonly TimeSpan Validade = TimeSpan.FromHours(12);
 
         private readonly string _secret;

@@ -45,13 +45,9 @@
   height: 44px;
   flex-shrink: 0;
   border-radius: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--cor-destaque);
-  color: #073b33;
-  font-weight: 800;
-  font-size: 1.2rem;
+  background: #fff;
+  padding: 3px;
+  object-fit: contain;
 }
 
 .marca-rotulo,
