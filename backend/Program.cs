@@ -23,6 +23,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Repositórios
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IPerfilRepository, PerfilRepository>();
 builder.Services.AddScoped<IImovelRepository, ImovelRepository>();
 builder.Services.AddScoped<IConfiguracaoRepository, ConfiguracaoRepository>();
 builder.Services.AddScoped<ISincronizacaoLogRepository, SincronizacaoLogRepository>();
@@ -31,6 +32,8 @@ builder.Services.AddScoped<ISincronizacaoLogRepository, SincronizacaoLogReposito
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<SincronizacaoLock>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IPerfilService, PerfilService>();
 builder.Services.AddScoped<IImovelService, ImovelService>();
 builder.Services.AddScoped<IConfiguracaoService, ConfiguracaoService>();
 builder.Services.AddScoped<ICatalogoService, CatalogoService>();
@@ -138,7 +141,11 @@ static async Task InicializarBancoAsync(WebApplication app)
                 logger.LogWarning("ADMIN_SENHA não definida: usando senha padrão 'admin123' para o primeiro usuário. Troque-a no painel.");
             }
 
-            await scope.ServiceProvider.GetRequiredService<IAuthService>().GarantirUsuarioInicialAsync(login, senha);
+            // Só redefine com uma ADMIN_SENHA de verdade no .env (nunca com a senha padrão)
+            var redefinir = app.Configuration.GetValue<bool>("ADMIN_REDEFINIR_SENHA") && !string.IsNullOrWhiteSpace(app.Configuration["ADMIN_SENHA"]);
+            var alterou = await scope.ServiceProvider.GetRequiredService<IAuthService>().GarantirUsuarioInicialAsync(login, senha, redefinir);
+            if (redefinir && alterou)
+                logger.LogWarning("Senha do usuário '{Login}' redefinida pela ADMIN_SENHA. Volte ADMIN_REDEFINIR_SENHA para false no .env.", login);
             return;
         }
         catch (Exception ex) when (tentativa < 10)

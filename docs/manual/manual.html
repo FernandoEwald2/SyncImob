@@ -72,6 +72,7 @@
     <li>Evitando imóveis duplicados no catálogo</li>
     <li>Enviando ao catálogo do WhatsApp</li>
     <li>Acompanhando o histórico</li>
+    <li>Usuários, perfis e minha conta</li>
     <li>Rotina recomendada</li>
     <li>Dúvidas e problemas comuns</li>
   </ol>
@@ -124,7 +125,7 @@
   <ol class="passos">
     <li>Abra o navegador e acesse <b>https://imoveis.localinfo.com.br</b>.</li>
     <li>Digite seu <b>usuário</b> e sua <b>senha</b> e clique em <span class="botao">Entrar</span>.</li>
-    <li>No primeiro acesso, troque a senha: menu <span class="menu">Configurações</span>, quadro <b>Alterar minha senha</b>, no fim da página.</li>
+    <li>No primeiro acesso, troque a senha: clique no <b>seu nome</b>, no alto da tela, para abrir <span class="menu">Minha conta</span>, e use o quadro <b>Alterar minha senha</b>.</li>
   </ol>
   <figure><img src="img/01-login.jpg"><figcaption>Tela de entrada. O link “Baixar o manual de uso (PDF)” traz este manual.</figcaption></figure>
 
@@ -136,9 +137,13 @@
     <tr><td class="menu">Imóveis</td><td>Todos os imóveis lidos da ZAP. Aqui você escolhe o que vai para o catálogo e ajusta título, preço e descrição.</td></tr>
     <tr><td class="menu">Catálogo WhatsApp</td><td>O que está hoje no catálogo da Meta e a conferência de duplicados.</td></tr>
     <tr><td class="menu">Sincronizações</td><td>Histórico de cada leitura e cada envio, com os erros, se houver.</td></tr>
+    <tr><td class="menu">Usuários</td><td>Quem acessa o painel e o que cada perfil pode ver (capítulo 10).</td></tr>
     <tr><td class="menu">Configurações</td><td>Origem dos anúncios, dados do catálogo, envio automático e troca de senha.</td></tr>
   </table>
-  <p>No alto, à direita, ficam o botão <b>Manual (PDF)</b>, que baixa este manual, e o botão <b>Sair</b>.</p>
+  <p>No alto, à direita, ficam o <b>seu nome</b> (abre <span class="menu">Minha conta</span>), o botão <b>Manual (PDF)</b>,
+  que baixa este manual, e o botão <b>Sair</b>.</p>
+  <div class="info"><b>Você não vê algum menu?</b>Cada usuário vê só os menus liberados no seu perfil. Os prints deste manual
+  mostram o perfil Administrador, que vê tudo. Se precisar de outra área, peça a quem administra os usuários.</div>
   <figure><img src="img/02-dashboard-inicio.jpg"><figcaption>Dashboard no primeiro acesso, ainda sem imóveis. O aviso amarelo some quando o catálogo estiver configurado.</figcaption></figure>
 </section>
 
@@ -298,7 +303,58 @@
 </section>
 
 <section class="capitulo">
-  <h2>10. Rotina recomendada</h2>
+  <h2>10. Usuários, perfis e minha conta</h2>
+  <p>O menu <span class="menu">Usuários</span> aparece só para quem tem esse acesso no perfil (como o Administrador).
+  Ele tem duas abas: <b>Usuários</b> e <b>Perfis</b>.</p>
+
+  <h3>10.1 Perfis: o que cada pessoa pode ver</h3>
+  <p>O perfil define quais menus do painel o usuário vê. Por exemplo, um perfil <b>Corretor</b> pode ver só
+  <b>Dashboard</b> e <b>Imóveis</b>, sem acesso a Configurações e Usuários.</p>
+  <ol class="passos">
+    <li>Na aba <b>Perfis</b>, clique em <span class="botao">+ Novo perfil</span>.</li>
+    <li>Dê um nome (ex.: Corretor) e, se quiser, uma descrição.</li>
+    <li>Marque os menus que esse perfil vai ver e clique em <span class="botao">Salvar</span>.</li>
+  </ol>
+  <figure><img src="img/18-perfil.jpg"><figcaption>Edição de um perfil: cada caixa marcada libera um menu.</figcaption></figure>
+  <table>
+    <tr><th style="width:30%">Menu</th><th>O que libera</th></tr>
+    <tr><td>Dashboard</td><td>Resumo, ler da ZAP e enviar ao catálogo.</td></tr>
+    <tr><td>Imóveis</td><td>Ver e ajustar os imóveis e importar anúncios pelo favorito.</td></tr>
+    <tr><td>Catálogo WhatsApp</td><td>Produtos do catálogo, conferência de duplicados e envio ao catálogo.</td></tr>
+    <tr><td>Sincronizações</td><td>Histórico de leituras e envios.</td></tr>
+    <tr><td>Configurações</td><td>Origem dos anúncios, ID e token da Meta e sincronização automática.</td></tr>
+    <tr><td>Usuários e perfis</td><td>Cadastrar usuários e definir os perfis.</td></tr>
+  </table>
+  <div class="dica"><b>Proteção de verdade</b>Esconder o menu não é a única proteção: o servidor confere o perfil a cada
+  ação. Mesmo quem souber o endereço de uma tela não consegue usá-la sem o menu liberado. Mudanças no perfil valem na
+  hora, sem o usuário precisar sair e entrar de novo.</div>
+  <ul>
+    <li>O perfil <b>Administrador</b> é do sistema: vê todos os menus e não pode ser alterado nem excluído.</li>
+    <li>Um perfil só pode ser excluído quando nenhum usuário estiver usando ele.</li>
+  </ul>
+
+  <h3>10.2 Cadastrando um usuário</h3>
+  <ol class="passos">
+    <li>Na aba <b>Usuários</b>, clique em <span class="botao">+ Novo usuário</span>.</li>
+    <li>Preencha o <b>nome</b>, o <b>login</b> (usado para entrar; não muda depois), escolha o <b>perfil</b> e defina uma <b>senha inicial</b> de pelo menos 6 caracteres.</li>
+    <li>Clique em <span class="botao">Salvar</span> e passe o login e a senha inicial para a pessoa. Ela troca a senha em <span class="menu">Minha conta</span> no primeiro acesso.</li>
+  </ol>
+  <figure><img src="img/17-novo-usuario.jpg"><figcaption>Cadastro de usuário. O olho no campo de senha mostra o que foi digitado.</figcaption></figure>
+  <p>Para alterar um usuário, clique em <b>Editar</b>. Ali você pode trocar o nome e o perfil, <b>desativar</b> o usuário
+  (ele deixa de conseguir entrar na hora) ou definir uma <b>nova senha</b> para quem esqueceu a sua.</p>
+  <div class="atencao"><b>Para ninguém ficar trancado do lado de fora</b>Você não pode desativar o seu próprio usuário,
+  nem trocar o seu próprio perfil, nem tirar o menu Usuários do perfil que você usa.</div>
+
+  <h3>10.3 Minha conta</h3>
+  <p>Todo usuário, de qualquer perfil, abre <span class="menu">Minha conta</span> clicando no próprio nome, no alto da tela.
+  Lá estão os seus dados e o quadro <b>Alterar minha senha</b>: informe a senha atual e digite a nova duas vezes.</p>
+  <figure><img src="img/19-minha-conta.jpg"><figcaption>Minha conta: dados do usuário e troca de senha.</figcaption></figure>
+  <div class="info"><b>Senha protegida</b>A senha sai do navegador já embaralhada (MD5) e é guardada no servidor de forma
+  que não dá para ser lida de volta. Nem o administrador vê a senha de ninguém: se alguém esquecer, ele define uma nova.</div>
+</section>
+
+<section class="capitulo">
+  <h2>11. Rotina recomendada</h2>
   <h3>Sempre que mexer em imóveis no Canal Pro</h3>
   <ul class="check">
     <li>Esperar alguns minutos até a mudança aparecer na ZAP.</li>
@@ -314,7 +370,8 @@
   </ul>
   <h3>Só na primeira vez</h3>
   <ul class="check">
-    <li>Trocar a senha do painel.</li>
+    <li>Trocar a senha do painel (Minha conta).</li>
+    <li>Criar os perfis e cadastrar os usuários da equipe.</li>
     <li>Instalar o favorito <b>Enviar ao painel</b>.</li>
     <li>Preencher o ID do catálogo e o token da Meta.</li>
     <li>Fazer a <b>conferência de duplicados</b> antes do primeiro envio.</li>
@@ -322,7 +379,7 @@
 </section>
 
 <section class="capitulo">
-  <h2>11. Dúvidas e problemas comuns</h2>
+  <h2>12. Dúvidas e problemas comuns</h2>
   <table>
     <tr><th style="width:36%">Situação</th><th>O que fazer</th></tr>
     <tr><td>Cliquei no favorito e nada aconteceu.</td><td>Confira se você está na página da imobiliária na ZAP (e não no painel) e se ela terminou de carregar. Libere os pop-ups da ZAP no navegador e clique de novo.</td></tr>
@@ -334,7 +391,8 @@
     <tr><td>Imóvel com erro “Pode já estar no catálogo como …”.</td><td>É a proteção contra duplicados. Vá em <b>Catálogo WhatsApp → Conferir agora</b> e vincule, ou clique em <b>É outro imóvel</b>.</td></tr>
     <tr><td>“Salvar e testar conexão” deu erro.</td><td>Confira o ID do catálogo e se o token tem a permissão <b>catalog_management</b> e acesso ao catálogo. Gere um token novo se for preciso.</td></tr>
     <tr><td>A Meta recusou um produto.</td><td>Leia o motivo no detalhe do imóvel. Os mais comuns são foto inválida ou texto que fere as políticas de comércio da Meta. Ajuste e envie de novo.</td></tr>
-    <tr><td>Esqueci a senha do painel.</td><td>Peça ao administrador do sistema para redefinir.</td></tr>
+    <tr><td>Esqueci a senha do painel.</td><td>Peça a quem tem acesso a <b>Usuários</b>: em Editar, ele define uma nova senha para você. Se for o único administrador, o responsável técnico redefine pelo servidor.</td></tr>
+    <tr><td>Um menu sumiu ou aparece “Seu perfil não tem acesso a esta área”.</td><td>O seu perfil não libera essa área. Peça a quem administra os usuários para ajustar o perfil.</td></tr>
   </table>
   <div class="info"><b>Precisa de ajuda?</b>Entre em contato com o administrador do sistema e informe o horário do problema e o que aparece em <span class="menu">Sincronizações</span>.</div>
 </section>

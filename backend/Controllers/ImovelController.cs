@@ -1,3 +1,5 @@
+using backend.Models;
+using backend.Middlewares;
 using backend.Models.Requests;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -11,6 +13,7 @@ namespace backend.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
+    [Menu(MenusPainel.Imoveis)]
     public class ImovelController : ControllerBase
     {
         private readonly IImovelService _service;

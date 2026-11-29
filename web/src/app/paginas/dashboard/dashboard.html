@@ -4,9 +4,12 @@
     <p class="subtitulo-pagina">Anúncios do Canal Pro (OLX / ZAP) espelhados no catálogo do WhatsApp Business.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    @if (dados()?.fonteNavegador) {
+    @if (dados()?.fonteNavegador && podeConfigurar) {
       <a class="btn btn-outline-primary" routerLink="../configuracoes"
          title="Os anúncios da ZAP são lidos pelo favorito 'Enviar ao painel' no seu navegador">1. Ler da ZAP (favorito)</a>
+    } @else if (dados()?.fonteNavegador) {
+      <span class="btn btn-outline-primary disabled"
+         title="Abra a página da imobiliária na ZAP e clique no favorito 'Enviar ao painel'">1. Ler da ZAP (favorito)</span>
     } @else {
       <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('importar')">
         @if (executando() === 'importar') { <span class="spinner-border spinner-border-sm me-1"></span> }
@@ -30,7 +33,11 @@
       <strong>Configuração incompleta.</strong>
       @if (!d.olxConfigurada) { Falta informar de onde ler os anúncios. }
       @if (!d.catalogoConfigurado) { Falta o ID do catálogo e o token da Meta. }
-      <a routerLink="../configuracoes" class="alert-link">Abrir configurações</a>
+      @if (podeConfigurar) {
+        <a routerLink="../configuracoes" class="alert-link">Abrir configurações</a>
+      } @else {
+        Peça a quem tem acesso a Configurações.
+      }
     </div>
   }
 

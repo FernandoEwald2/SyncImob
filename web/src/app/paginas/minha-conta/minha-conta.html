@@ -1,0 +1,56 @@
+<div class="mb-4">
+  <h1 class="titulo-pagina">Minha conta</h1>
+  <p class="subtitulo-pagina">Seus dados de acesso ao painel.</p>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card-painel p-3 h-100">
+      <h2 class="h6 fw-bold">Meus dados</h2>
+      <dl class="row mb-0">
+        <dt class="col-4">Nome</dt>
+        <dd class="col-8">{{ nome() }}</dd>
+        <dt class="col-4">Perfil</dt>
+        <dd class="col-8">{{ perfil() }}</dd>
+      </dl>
+      <p class="small text-secondary mb-0 mt-2">Nome e perfil são alterados por quem tem acesso ao menu Usuários.</p>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <form class="card-painel p-3" [formGroup]="form" (ngSubmit)="alterarSenha()" novalidate>
+      <h2 class="h6 fw-bold">Alterar minha senha</h2>
+      <div class="mb-2">
+        <label class="form-label" for="senhaAtual">Senha atual</label>
+        <div class="campo-senha">
+          <input #campoAtual id="senhaAtual" type="password" class="form-control" formControlName="senhaAtual" autocomplete="current-password" />
+          <app-mostrar-senha [campo]="campoAtual" />
+        </div>
+        @if (form.controls.senhaAtual.touched && form.controls.senhaAtual.invalid) {
+          <div class="text-danger small mt-1">Informe a senha atual.</div>
+        }
+      </div>
+      <div class="mb-2">
+        <label class="form-label" for="novaSenha">Nova senha (mín. 6 caracteres)</label>
+        <div class="campo-senha">
+          <input #campoNova id="novaSenha" type="password" class="form-control" formControlName="novaSenha" autocomplete="new-password" />
+          <app-mostrar-senha [campo]="campoNova" />
+        </div>
+        @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
+          <div class="text-danger small mt-1">A nova senha precisa ter pelo menos 6 caracteres.</div>
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="confirmacao">Repita a nova senha</label>
+        <div class="campo-senha">
+          <input #campoConfirma id="confirmacao" type="password" class="form-control" formControlName="confirmacao" autocomplete="new-password" />
+          <app-mostrar-senha [campo]="campoConfirma" />
+        </div>
+        @if (form.controls.confirmacao.touched && form.hasError('diferentes')) {
+          <div class="text-danger small mt-1">As duas senhas não são iguais.</div>
+        }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="salvando()">Alterar senha</button>
+    </form>
+  </div>
+</div>

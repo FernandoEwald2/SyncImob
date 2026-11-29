@@ -1,0 +1,207 @@
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h1 class="titulo-pagina">Usuários</h1>
+    <p class="subtitulo-pagina">Quem acessa o painel e o que cada perfil pode ver.</p>
+  </div>
+  @if (aba() === 'usuarios') {
+    <button class="btn btn-primary" (click)="novoUsuario()">+ Novo usuário</button>
+  } @else {
+    <button class="btn btn-primary" (click)="novoPerfil()">+ Novo perfil</button>
+  }
+</div>
+
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="aba() === 'usuarios'" (click)="aba.set('usuarios')">Usuários ({{ usuarios().length }})</button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" [class.active]="aba() === 'perfis'" (click)="aba.set('perfis')">Perfis ({{ perfis().length }})</button>
+  </li>
+</ul>
+
+@if (aba() === 'usuarios') {
+  @if (usuarioEditado(); as editado) {
+    <form class="card-painel p-3 mb-3" [formGroup]="formUsuario" (ngSubmit)="salvarUsuario()" novalidate>
+      <div class="d-flex justify-content-between">
+        <h2 class="h6 fw-bold">{{ editado === 'novo' ? 'Novo usuário' : 'Editar usuário' }}</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="usuarioEditado.set(null)"></button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nome">Nome</label>
+          <input id="nome" class="form-control" formControlName="nome" />
+          @if (formUsuario.controls.nome.touched && formUsuario.controls.nome.invalid) {
+            <div class="text-danger small mt-1">Informe o nome.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="login">Login</label>
+          <input id="login" class="form-control" formControlName="login" autocomplete="off" />
+          @if (editado === 'novo') {
+            <div class="form-text">De 3 a 50 caracteres: letras, números, ponto, hífen ou sublinhado. Não muda depois.</div>
+          }
+          @if (formUsuario.controls.login.touched && formUsuario.controls.login.invalid) {
+            <div class="text-danger small mt-1">Login inválido.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="perfil">Perfil</label>
+          <select id="perfil" class="form-select" formControlName="perfilId">
+            <option value="" disabled>Escolha…</option>
+            @for (p of perfis(); track p.id) {
+              <option [value]="p.id">{{ p.nome }}</option>
+            }
+          </select>
+          @if (formUsuario.controls.perfilId.touched && formUsuario.controls.perfilId.invalid) {
+            <div class="text-danger small mt-1">Escolha o perfil.</div>
+          }
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="senha">{{ editado === 'novo' ? 'Senha inicial (mín. 6 caracteres)' : 'Nova senha (deixe em branco para manter)' }}</label>
+          <div class="campo-senha">
+            <input #campoSenha id="senha" type="password" class="form-control" formControlName="senha" autocomplete="new-password" />
+            <app-mostrar-senha [campo]="campoSenha" />
+          </div>
+          @if (formUsuario.controls.senha.touched && formUsuario.controls.senha.invalid) {
+            <div class="text-danger small mt-1">A senha precisa ter pelo menos 6 caracteres.</div>
+          }
+        </div>
+        @if (editado !== 'novo') {
+          <div class="col-12">
+            <div class="form-check form-switch">
+              <input id="ativo" class="form-check-input" type="checkbox" formControlName="ativo" />
+              <label class="form-check-label" for="ativo">Usuário ativo (desligado, não consegue entrar)</label>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="salvando()">Salvar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="usuarioEditado.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="card-painel">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Nome</th>
+            <th>Login</th>
+            <th>Perfil</th>
+            <th>Situação</th>
+            <th>Desde</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u.id) {
+            <tr [class.text-secondary]="!u.ativo">
+              <td>
+                {{ u.nome }}
+                @if (ehEuMesmo(u)) {
+                  <span class="badge text-bg-light border ms-1">você</span>
+                }
+              </td>
+              <td><code>{{ u.login }}</code></td>
+              <td>{{ u.perfilNome }}</td>
+              <td>
+                @if (u.ativo) {
+                  <span class="badge text-bg-success">Ativo</span>
+                } @else {
+                  <span class="badge text-bg-secondary">Inativo</span>
+                }
+              </td>
+              <td>{{ u.criadoEm | date: 'dd/MM/yyyy' }}</td>
+              <td class="text-end"><button class="btn btn-sm btn-outline-secondary" (click)="editarUsuario(u)">Editar</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="text-center text-secondary py-4">Nenhum usuário.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+} @else {
+  @if (perfilEditado(); as editado) {
+    <form class="card-painel p-3 mb-3" [formGroup]="formPerfil" (ngSubmit)="salvarPerfil()" novalidate>
+      <div class="d-flex justify-content-between">
+        <h2 class="h6 fw-bold">{{ editado === 'novo' ? 'Novo perfil' : 'Editar perfil' }}</h2>
+        <button type="button" class="btn-close" aria-label="Fechar" (click)="perfilEditado.set(null)"></button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label" for="perfilNome">Nome do perfil</label>
+          <input id="perfilNome" class="form-control" formControlName="nome" placeholder="Ex.: Corretor" />
+          @if (formPerfil.controls.nome.touched && formPerfil.controls.nome.invalid) {
+            <div class="text-danger small mt-1">Informe o nome do perfil.</div>
+          }
+        </div>
+        <div class="col-md-7">
+          <label class="form-label" for="perfilDescricao">Descrição (opcional)</label>
+          <input id="perfilDescricao" class="form-control" formControlName="descricao" placeholder="Ex.: Confere os imóveis e envia ao catálogo" />
+        </div>
+        <div class="col-12">
+          <p class="form-label mb-2">Menus que este perfil vê</p>
+          <div class="row g-2">
+            @for (m of menus(); track m.chave) {
+              <div class="col-md-6">
+                <label class="d-flex gap-2 align-items-start border rounded p-2 h-100" [for]="'menu-' + m.chave">
+                  <input
+                    class="form-check-input mt-1"
+                    type="checkbox"
+                    [id]="'menu-' + m.chave"
+                    [checked]="menusMarcados().includes(m.chave)"
+                    (change)="alternarMenu(m.chave, $any($event.target).checked)"
+                  />
+                  <span>
+                    <strong>{{ m.nome }}</strong><br />
+                    <small class="text-secondary">{{ m.descricao }}</small>
+                  </span>
+                </label>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="salvando()">Salvar</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="perfilEditado.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="row g-3">
+    @for (p of perfis(); track p.id) {
+      <div class="col-md-6 col-xl-4">
+        <div class="card-painel p-3 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <h2 class="h6 fw-bold mb-1">{{ p.nome }}</h2>
+            @if (p.sistema) {
+              <span class="badge text-bg-dark">Sistema</span>
+            }
+          </div>
+          @if (p.descricao) {
+            <p class="small text-secondary mb-2">{{ p.descricao }}</p>
+          }
+          <div class="d-flex flex-wrap gap-1 mb-2">
+            @for (m of p.menus; track m) {
+              <span class="badge rounded-pill text-bg-light border">{{ nomeMenu(m) }}</span>
+            }
+          </div>
+          <p class="small mb-3">{{ p.quantidadeUsuarios }} usuário(s)</p>
+          <div class="mt-auto d-flex gap-2">
+            @if (p.sistema) {
+              <span class="small text-secondary">Vê todos os menus e não pode ser alterado.</span>
+            } @else {
+              <button class="btn btn-sm btn-outline-secondary" (click)="editarPerfil(p)">Editar</button>
+              <button class="btn btn-sm btn-outline-danger" (click)="excluirPerfil(p)" [disabled]="p.quantidadeUsuarios > 0"
+                [title]="p.quantidadeUsuarios > 0 ? 'Troque o perfil dos usuários antes de excluir' : 'Excluir perfil'">Excluir</button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+}

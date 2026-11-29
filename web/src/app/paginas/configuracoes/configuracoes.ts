@@ -7,7 +7,6 @@ import { CatalogoInfo } from '../../models/catalogo';
 import { ConfiguracaoService } from '../../services/configuracao.service';
 import { SincronizacaoService } from '../../services/sincronizacao.service';
 import { CatalogoService } from '../../services/catalogo.service';
-import { AuthService } from '../../services/auth.service';
 import { MensagemService } from '../../services/mensagem.service';
 import { ImportacaoNavegadorService } from '../../services/importacao-navegador.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
@@ -22,7 +21,6 @@ export class Configuracoes implements OnInit {
   private readonly configuracaoService = inject(ConfiguracaoService);
   private readonly sincronizacaoService = inject(SincronizacaoService);
   private readonly catalogoService = inject(CatalogoService);
-  private readonly authService = inject(AuthService);
   private readonly mensagens = inject(MensagemService);
   private readonly sanitizer = inject(DomSanitizer);
 
@@ -48,10 +46,6 @@ export class Configuracoes implements OnInit {
     intervaloMinutos: [60, [Validators.min(15), Validators.max(1440)]],
   });
 
-  protected readonly formSenha = this.fb.nonNullable.group({
-    senhaAtual: ['', Validators.required],
-    novaSenha: ['', [Validators.required, Validators.minLength(6)]],
-  });
 
   ngOnInit(): void {
     this.configuracaoService.obter().subscribe({
@@ -119,20 +113,6 @@ export class Configuracoes implements OnInit {
     });
   }
 
-  protected alterarSenha(): void {
-    if (this.formSenha.invalid) {
-      this.formSenha.markAllAsTouched();
-      return;
-    }
-    const { senhaAtual, novaSenha } = this.formSenha.getRawValue();
-    this.authService.alterarSenha(senhaAtual, novaSenha).subscribe({
-      next: () => {
-        this.formSenha.reset();
-        this.mensagens.sucesso('Senha alterada.');
-      },
-      error: (m: string) => this.mensagens.erro(m),
-    });
-  }
 
   private preencher(c: Configuracao): void {
     this.atual.set(c);

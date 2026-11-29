@@ -29,6 +29,19 @@ namespace backend.Controllers
         }
 
         /// <summary>
+        /// Quem está logado, o perfil e os menus liberados (o painel consulta ao abrir).
+        /// </summary>
+        [HttpGet("eu")]
+        [Authorize]
+        public async Task<IActionResult> Eu()
+        {
+            var id = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var sessao = await _service.ObterSessaoAsync(id);
+            if (sessao == null) return Unauthorized(new { message = "Usuário inativo ou removido. Faça login novamente." });
+            return Ok(sessao);
+        }
+
+        /// <summary>
         /// Altera a senha do usuário logado.
         /// </summary>
         [HttpPost("alterar-senha")]

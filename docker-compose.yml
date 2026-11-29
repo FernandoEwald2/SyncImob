@@ -50,6 +50,7 @@ services:
       JWT_SECRET: ${JWT_CHAVE:?Defina JWT_CHAVE no .env (mínimo 32 caracteres)}
       ADMIN_LOGIN: ${ADMIN_LOGIN:-admin}
       ADMIN_SENHA: ${ADMIN_SENHA:?Defina ADMIN_SENHA no .env}
+      ADMIN_REDEFINIR_SENHA: ${ADMIN_REDEFINIR_SENHA:-false}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
     networks: [imoveis]
 

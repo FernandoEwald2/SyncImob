@@ -100,6 +100,7 @@ serve para esta aplicação.
 |---|---|
 | Ver logs | `docker logs imoveis-api` (ou `imoveis-web`, `imoveis-postgres`). Já rotacionados: 3 × 10 MB. |
 | Reiniciar | `docker compose restart` |
+| Esqueci a senha do painel | No `.env`: `ADMIN_SENHA=senha-nova` e `ADMIN_REDEFINIR_SENHA=true`. Rode `docker compose up -d`, entre no painel com a senha nova e volte `ADMIN_REDEFINIR_SENHA=false` (enquanto for true, cada reinício troca a senha de novo). |
 | Parar sem apagar nada | `docker compose down` (o volume do banco continua) |
 | Swagger (só para testes) | `SWAGGER_ENABLED=true` no `.env`, `docker compose up -d`, abra `/swagger`. Volte para `false` depois. |
 | Abrir o banco | `docker exec -it imoveis-postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |

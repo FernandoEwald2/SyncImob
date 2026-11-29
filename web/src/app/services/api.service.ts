@@ -66,6 +66,12 @@ export class ApiService {
       case 404:
         msg = backendMessage || 'Recurso não encontrado.';
         break;
+      case 502:
+      case 503:
+      case 504:
+        // Servidor reiniciando (atualização) ou fora do ar: a resposta vem em HTML, não serve para mostrar
+        msg = 'O servidor está indisponível ou reiniciando. Tente de novo em alguns segundos.';
+        break;
       default:
         msg = backendMessage || `Erro ${error.status}: ${error.message}`;
     }
@@ -76,7 +82,8 @@ export class ApiService {
   private extractBackendMessage(error: HttpErrorResponse): string | null {
     const corpo = error.error;
     if (!corpo) return null;
-    if (typeof corpo === 'string') return corpo;
+    // Página HTML de erro (nginx, Cloudflare) não é mensagem para o usuário
+    if (typeof corpo === 'string') return corpo.trimStart().startsWith('<') ? null : corpo;
     if (typeof corpo.message === 'string') return corpo.message;
 
     // Erros de validação do ASP.NET ({ errors: { Campo: ["msg"] } })

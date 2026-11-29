@@ -2,10 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { MostrarSenha } from '../../componentes/mostrar-senha/mostrar-senha';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [MostrarSenha, ReactiveFormsModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -43,7 +44,7 @@ export class Login {
     }
 
     this.enviando.set(true);
-    this.authService.login(this.form.getRawValue()).subscribe({
+    this.authService.entrar(this.form.getRawValue()).subscribe({
       next: () => {
         this.enviando.set(false);
         void this.router.navigateByUrl(this.destino());

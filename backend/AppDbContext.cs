@@ -10,6 +10,7 @@ namespace backend
         }
 
         public DbSet<Usuario> Usuarios => Set<Usuario>();
+        public DbSet<Perfil> Perfis => Set<Perfil>();
         public DbSet<Imovel> Imoveis => Set<Imovel>();
         public DbSet<Configuracao> Configuracoes => Set<Configuracao>();
         public DbSet<SincronizacaoLog> SincronizacaoLogs => Set<SincronizacaoLog>();

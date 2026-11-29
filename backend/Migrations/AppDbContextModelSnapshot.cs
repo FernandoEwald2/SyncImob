@@ -277,6 +277,51 @@ namespace backend.Migrations
                     b.ToTable("imoveis", (string)null);
                 });
 
+            modelBuilder.Entity("backend.Models.Perfil", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ativo");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("descricao");
+
+                    b.PrimitiveCollection<List<string>>("Menus")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("menus");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("nome");
+
+                    b.Property<bool>("Sistema")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sistema");
+
+                    b.HasKey("Id")
+                        .HasName("pk_perfis");
+
+                    b.HasIndex("Nome")
+                        .IsUnique()
+                        .HasDatabaseName("ix_perfis_nome");
+
+                    b.ToTable("perfis", (string)null);
+                });
+
             modelBuilder.Entity("backend.Models.SincronizacaoLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -380,6 +425,10 @@ namespace backend.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("nome");
 
+                    b.Property<Guid>("PerfilId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("perfil_id");
+
                     b.Property<string>("SenhaHash")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -393,7 +442,27 @@ namespace backend.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_usuarios_login");
 
+                    b.HasIndex("PerfilId")
+                        .HasDatabaseName("ix_usuarios_perfil_id");
+
                     b.ToTable("usuarios", (string)null);
+                });
+
+            modelBuilder.Entity("backend.Models.Usuario", b =>
+                {
+                    b.HasOne("backend.Models.Perfil", "Perfil")
+                        .WithMany("Usuarios")
+                        .HasForeignKey("PerfilId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_usuarios_perfis_perfil_id");
+
+                    b.Navigation("Perfil");
+                });
+
+            modelBuilder.Entity("backend.Models.Perfil", b =>
+                {
+                    b.Navigation("Usuarios");
                 });
 #pragma warning restore 612, 618
         }

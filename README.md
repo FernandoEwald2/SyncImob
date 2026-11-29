@@ -177,7 +177,19 @@ duplicado **não é enviado** e fica com erro explicando com qual produto se par
 vincular ou confirmar que é outro imóvel. Também dá para vincular um a um pelo botão **Vincular**
 da lista de produtos.
 
-### 4. Automação
+### 4. Usuários e perfis
+
+Menu **Usuários** (só para perfis com esse acesso, como o **Administrador**):
+
+- **Perfis:** cada perfil libera uma lista de menus (Dashboard, Imóveis, Catálogo WhatsApp, Sincronizações,
+  Configurações, Usuários). O perfil Administrador é do sistema, vê tudo e não pode ser alterado.
+- **Usuários:** nome, login, perfil, ativo/inativo e senha. Desativar um usuário corta o acesso na hora.
+- A API confere o perfil em cada endpoint (atributo `[Menu]`), lendo do banco a cada requisição: esconder o menu
+  não é a única proteção, e mudanças de perfil valem sem novo login.
+- A senha vai do navegador para a API em MD5; o banco guarda o BCrypt desse MD5.
+- Esqueceu a senha do admin: `ADMIN_REDEFINIR_SENHA=true` no `.env` (ver docs/DEPLOY.md).
+
+### 5. Automação
 
 Ligue **Sincronização automática** e escolha o intervalo (mínimo 15 min). A API faz
 *Ler OLX → Enviar ao catálogo* sozinha nesse intervalo. Com a origem *ZAP Imóveis (botão no navegador)*,
@@ -204,6 +216,10 @@ a automação só envia ao catálogo o que mudou — a leitura é feita pelo fav
 | POST | `/api/Catalogo/conferencia/vincular` | Vincula vários de uma vez |
 | PUT | `/api/Imovel/{id}/confirmar-novo` | Confirma que não é duplicado |
 | GET/PUT | `/api/Configuracao` | Configurações |
+| GET | `/api/Auth/eu` | Usuário logado, perfil e menus liberados |
+| POST | `/api/Auth/alterar-senha` | Troca a própria senha (MD5) |
+| GET/POST/PUT | `/api/Usuario` | Cadastro de usuários |
+| GET/POST/PUT/DELETE | `/api/Perfil` | Perfis de acesso (`/api/Perfil/menus` lista os menus) |
 
 Documentação completa no Swagger (`/swagger`).
 

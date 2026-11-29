@@ -19,7 +19,10 @@
         </div>
         <div class="mb-4">
           <label for="senha" class="form-label">Senha</label>
-          <input id="senha" type="password" class="form-control" formControlName="senha" autocomplete="current-password" />
+          <div class="campo-senha">
+            <input #campoSenha id="senha" type="password" class="form-control" formControlName="senha" autocomplete="current-password" />
+            <app-mostrar-senha [campo]="campoSenha" />
+          </div>
           @if (form.controls.senha.touched && form.controls.senha.invalid) {
             <div class="field-error">Informe sua senha.</div>
           }

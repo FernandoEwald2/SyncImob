@@ -66,3 +66,45 @@ body {
   border-radius: 0.5rem;
   background: #e3ece9;
 }
+
+/* Campo de senha com o botão de olho (componente app-mostrar-senha) */
+.campo-senha {
+  position: relative;
+
+  .form-control {
+    padding-right: 2.75rem;
+  }
+
+  .botao-olho {
+    position: absolute;
+    top: 50%;
+    right: 0.4rem;
+    transform: translateY(-50%);
+    width: 2.1rem;
+    height: 2.1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: #5b7590;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: rgba(7, 94, 84, 0.08);
+      color: #075e54;
+    }
+
+    svg {
+      width: 1.25rem;
+      height: 1.25rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+}

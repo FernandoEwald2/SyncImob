@@ -21,7 +21,7 @@
     </div>
 
     <nav class="sidebar-nav" aria-label="Menu principal">
-      @for (item of menu; track item.rota) {
+      @for (item of menu(); track item.rota) {
         <a
           class="nav-item"
           [routerLink]="item.rota"
@@ -41,10 +41,15 @@
     <header class="workspace-header">
       <h2 class="header-titulo">Painel de sincronização</h2>
       <div class="header-acoes">
-        <div class="usuario">
+        <a class="usuario" routerLink="minha-conta" title="Minha conta: dados e troca de senha">
           <span class="usuario-avatar">{{ nomeUsuario().charAt(0) || '?' }}</span>
-          <span>{{ nomeUsuario() }}</span>
-        </div>
+          <span class="usuario-texto">
+            <span>{{ nomeUsuario() }}</span>
+            @if (perfil()) {
+              <small>{{ perfil() }}</small>
+            }
+          </span>
+        </a>
         <a class="btn btn-outline-secondary rounded-pill px-3" href="documentos/Manual-SyncImob.pdf" download="Manual-SyncImob.pdf" title="Baixar o manual de uso em PDF">Manual (PDF)</a>
         <button type="button" class="btn btn-light rounded-pill px-4" (click)="sair()">Sair</button>
       </div>

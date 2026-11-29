@@ -1,3 +1,4 @@
+using backend.Middlewares;
 using backend.Models;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -11,6 +12,7 @@ namespace backend.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
+    [Menu(MenusPainel.Dashboard)]
     public class SincronizacaoController : ControllerBase
     {
         private readonly ISincronizacaoService _service;
@@ -35,6 +37,7 @@ namespace backend.Controllers
         /// Lê a OLX e atualiza os imóveis locais (não mexe no catálogo).
         /// </summary>
         [HttpPost("importar-olx")]
+        [Menu(MenusPainel.Dashboard, MenusPainel.Imoveis)]
         public async Task<IActionResult> ImportarOlx() =>
             Ok(await _service.ImportarOlxAsync(false, _ateDesligar));
 
@@ -43,6 +46,7 @@ namespace backend.Controllers
         /// na ZAP Imóveis, Viva Real ou OLX (esses sites bloqueiam a leitura direta pelo servidor).
         /// </summary>
         [HttpPost("importar-navegador")]
+        [Menu(MenusPainel.Dashboard, MenusPainel.Imoveis)]
         [RequestSizeLimit(30_000_000)]
         public async Task<IActionResult> ImportarNavegador([FromBody] Models.Requests.ImportarNavegadorRequest request) =>
             Ok(await _service.ImportarDoNavegadorAsync(request));
@@ -51,6 +55,7 @@ namespace backend.Controllers
         /// Envia as alterações pendentes para o catálogo do WhatsApp.
         /// </summary>
         [HttpPost("enviar-catalogo")]
+        [Menu(MenusPainel.Dashboard, MenusPainel.Catalogo)]
         public async Task<IActionResult> EnviarCatalogo() =>
             Ok(await _service.EnviarCatalogoAsync(false, _ateDesligar));
 
@@ -65,6 +70,7 @@ namespace backend.Controllers
         /// Testa a leitura da OLX com a configuração atual (só a 1ª página, nada é salvo).
         /// </summary>
         [HttpPost("previa-olx")]
+        [Menu(MenusPainel.Configuracoes)]
         public async Task<IActionResult> PreviaOlx(CancellationToken ct) =>
             Ok(await _service.PreviaOlxAsync(ct));
 
@@ -72,6 +78,7 @@ namespace backend.Controllers
         /// Histórico de execuções.
         /// </summary>
         [HttpGet("logs")]
+        [Menu(MenusPainel.Sincronizacoes)]
         public async Task<IActionResult> Logs([FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] TipoSincronizacao? tipo = null) =>
             Ok(await _service.GetLogsAsync(page, pageSize, tipo));
 
@@ -79,6 +86,7 @@ namespace backend.Controllers
         /// Consulta na Meta o resultado de um lote enviado.
         /// </summary>
         [HttpGet("lotes/{handle}")]
+        [Menu(MenusPainel.Sincronizacoes)]
         public async Task<IActionResult> Lote(string handle) => Ok(await _service.VerificarLoteAsync(handle));
     }
 }

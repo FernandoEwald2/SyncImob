@@ -1,3 +1,4 @@
+using backend.Mapeadores;
 using backend.Models;
 using backend.Models.Requests;
 using backend.Models.Responses;
@@ -24,8 +25,12 @@ namespace backend.Services
                 return null;
 
             var (token, expira) = _jwt.Gerar(usuario);
-            return new LoginResponse { Token = token, Nome = usuario.Nome, ExpiraEm = expira };
+            var sessao = usuario.ParaSessao();
+            return new LoginResponse { Token = token, Nome = usuario.Nome, ExpiraEm = expira, Perfil = sessao.Perfil, Menus = sessao.Menus };
         }
+
+        public async Task<SessaoResponse?> ObterSessaoAsync(Guid usuarioId) =>
+            (await _repository.GetByIdAsync(usuarioId))?.ParaSessao();
 
         public async Task AlterarSenhaAsync(Guid usuarioId, AlterarSenhaRequest request)
         {
@@ -39,17 +44,36 @@ namespace backend.Services
             await _repository.UpdateAsync(usuario);
         }
 
-        public async Task GarantirUsuarioInicialAsync(string login, string senha)
+        public async Task<bool> GarantirUsuarioInicialAsync(string login, string senha, bool redefinirSenha)
         {
-            if (await _repository.ExisteAlgumAsync()) return;
+            login = login.Trim().ToLowerInvariant();
+
+            if (redefinirSenha)
+            {
+                // Esqueceu a senha: ADMIN_REDEFINIR_SENHA=true no .env troca a senha desse login pela ADMIN_SENHA.
+                // Também reativa o usuário e devolve o perfil Administrador, para recuperar o acesso em qualquer caso.
+                var existente = await _repository.GetByLoginQualquerAsync(login);
+                if (existente != null)
+                {
+                    existente.SenhaHash = PasswordHelper.HashDeSenhaDigitada(senha);
+                    existente.Ativo = true;
+                    existente.PerfilId = Perfil.AdministradorId;
+                    await _repository.UpdateAsync(existente);
+                    return true;
+                }
+            }
+
+            if (await _repository.ExisteAlgumAsync()) return false;
 
             await _repository.AddAsync(new Usuario
             {
                 Id = Guid.NewGuid(),
                 Nome = "Administrador",
-                Login = login.Trim().ToLowerInvariant(),
-                SenhaHash = PasswordHelper.Hash(senha),
+                Login = login,
+                PerfilId = Perfil.AdministradorId,
+                SenhaHash = PasswordHelper.HashDeSenhaDigitada(senha),
             });
+            return true;
         }
     }
 }

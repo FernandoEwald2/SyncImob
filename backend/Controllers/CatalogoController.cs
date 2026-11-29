@@ -1,3 +1,5 @@
+using backend.Models;
+using backend.Middlewares;
 using backend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +12,7 @@ namespace backend.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
+    [Menu(MenusPainel.Catalogo)]
     public class CatalogoController : ControllerBase
     {
         private readonly ICatalogoService _service;
@@ -19,6 +22,7 @@ namespace backend.Controllers
         /// Dados do catálogo (nome e quantidade de produtos). Serve para testar a conexão.
         /// </summary>
         [HttpGet("info")]
+        [Menu(MenusPainel.Catalogo, MenusPainel.Configuracoes)]
         public async Task<IActionResult> Info() => Ok(await _service.ObterInfoAsync());
 
         /// <summary>

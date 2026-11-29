@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { Dashboard as DashboardModel, SincronizacaoLog } from '../../models/sincronizacao';
 import { SincronizacaoService } from '../../services/sincronizacao.service';
 import { MensagemService } from '../../services/mensagem.service';
+import { AuthService } from '../../services/auth.service';
 
 type Acao = 'importar' | 'enviar' | 'completa';
 
@@ -17,6 +18,8 @@ type Acao = 'importar' | 'enviar' | 'completa';
 export class Dashboard implements OnInit {
   private readonly sincronizacao = inject(SincronizacaoService);
   private readonly mensagens = inject(MensagemService);
+  /** Só quem tem o menu Configurações vê os atalhos para lá. */
+  protected readonly podeConfigurar = inject(AuthService).temMenu('configuracoes');
 
   protected readonly dados = signal<DashboardModel | null>(null);
   protected readonly executando = signal<Acao | null>(null);
