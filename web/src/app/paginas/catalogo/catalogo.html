@@ -12,15 +12,17 @@
   </div>
 }
 
+<app-conferencia-catalogo (alterado)="carregar()" />
+
 @if (info(); as i) {
   <div class="card-painel p-3 mb-3 d-flex flex-wrap gap-4">
     <div><small class="text-muted d-block">Catálogo</small><strong>{{ i.nome ?? i.id }}</strong></div>
     <div><small class="text-muted d-block">Produtos</small><strong>{{ i.quantidadeProdutos ?? produtos().length }}</strong></div>
-    <div><small class="text-muted d-block">Vinculados à OLX</small><strong>{{ totalVinculados() }}</strong></div>
+    <div><small class="text-muted d-block">Vinculados a um imóvel</small><strong>{{ totalVinculados() }}</strong></div>
     <div class="ms-auto">
       <select class="form-select" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" aria-label="Filtrar produtos">
         <option value="todos">Todos</option>
-        <option value="vinculados">Vinculados à OLX</option>
+        <option value="vinculados">Vinculados a um imóvel</option>
         <option value="naoVinculados">Não vinculados</option>
       </select>
     </div>
@@ -37,7 +39,7 @@
           <th>ID do conteúdo</th>
           <th>Preço</th>
           <th>Revisão</th>
-          <th>OLX</th>
+          <th>Imóvel</th>
         </tr>
       </thead>
       <tbody>
@@ -57,8 +59,8 @@
                 <a class="badge text-bg-success text-decoration-none" [routerLink]="['../imoveis', p.imovelId]">{{ p.imovelTitulo }}</a>
               } @else if (vinculando() === p.retailerId) {
                 <div class="input-group input-group-sm">
-                  <select class="form-select" [(ngModel)]="imovelEscolhido" aria-label="Imóvel da OLX">
-                    <option value="">Escolha o imóvel da OLX…</option>
+                  <select class="form-select" [(ngModel)]="imovelEscolhido" aria-label="Imóvel">
+                    <option value="">Escolha o imóvel…</option>
                     @for (i of imoveisDisponiveis(); track i.id) {
                       <option [value]="i.id">{{ i.tituloEfetivo }} ({{ i.codigoOlx }})</option>
                     }

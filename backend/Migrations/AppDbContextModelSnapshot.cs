@@ -146,6 +146,10 @@ namespace backend.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("codigo_olx");
 
+                    b.Property<bool>("ConfirmadoNovo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("confirmado_novo");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");

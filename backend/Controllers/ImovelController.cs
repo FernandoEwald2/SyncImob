@@ -54,6 +54,17 @@ namespace backend.Controllers
         }
 
         /// <summary>
+        /// Confirma que o imóvel não está no catálogo: no próximo envio ele vira um produto novo,
+        /// mesmo parecido com algum produto existente.
+        /// </summary>
+        [HttpPut("{id:guid}/confirmar-novo")]
+        public async Task<IActionResult> ConfirmarNovo(Guid id, [FromQuery] bool confirmado = true)
+        {
+            var imovel = await _service.ConfirmarNovoAsync(id, confirmado);
+            return imovel == null ? NotFound() : Ok(imovel);
+        }
+
+        /// <summary>
         /// Importa um anúncio avulso da OLX pela URL.
         /// </summary>
         [HttpPost("importar-url")]

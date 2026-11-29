@@ -14,7 +14,16 @@ namespace backend.Controllers
     public class SincronizacaoController : ControllerBase
     {
         private readonly ISincronizacaoService _service;
-        public SincronizacaoController(ISincronizacaoService service) => _service = service;
+
+        // Importar e enviar ao catálogo não param se o navegador desistir de esperar (a Cloudflare corta em
+        // 100 s): seguem até o fim no servidor e o resultado aparece no histórico. Só param se a API for desligada.
+        private readonly CancellationToken _ateDesligar;
+
+        public SincronizacaoController(ISincronizacaoService service, IHostApplicationLifetime lifetime)
+        {
+            _service = service;
+            _ateDesligar = lifetime.ApplicationStopping;
+        }
 
         /// <summary>
         /// Resumo para o dashboard.
@@ -26,22 +35,31 @@ namespace backend.Controllers
         /// Lê a OLX e atualiza os imóveis locais (não mexe no catálogo).
         /// </summary>
         [HttpPost("importar-olx")]
-        public async Task<IActionResult> ImportarOlx(CancellationToken ct) =>
-            Ok(await _service.ImportarOlxAsync(false, ct));
+        public async Task<IActionResult> ImportarOlx() =>
+            Ok(await _service.ImportarOlxAsync(false, _ateDesligar));
+
+        /// <summary>
+        /// Recebe os anúncios lidos pelo botão no navegador, a partir da página da imobiliária
+        /// na ZAP Imóveis, Viva Real ou OLX (esses sites bloqueiam a leitura direta pelo servidor).
+        /// </summary>
+        [HttpPost("importar-navegador")]
+        [RequestSizeLimit(30_000_000)]
+        public async Task<IActionResult> ImportarNavegador([FromBody] Models.Requests.ImportarNavegadorRequest request) =>
+            Ok(await _service.ImportarDoNavegadorAsync(request));
 
         /// <summary>
         /// Envia as alterações pendentes para o catálogo do WhatsApp.
         /// </summary>
         [HttpPost("enviar-catalogo")]
-        public async Task<IActionResult> EnviarCatalogo(CancellationToken ct) =>
-            Ok(await _service.EnviarCatalogoAsync(false, ct));
+        public async Task<IActionResult> EnviarCatalogo() =>
+            Ok(await _service.EnviarCatalogoAsync(false, _ateDesligar));
 
         /// <summary>
         /// Importa da OLX e envia para o catálogo em seguida.
         /// </summary>
         [HttpPost("completa")]
-        public async Task<IActionResult> Completa(CancellationToken ct) =>
-            Ok(await _service.SincronizarTudoAsync(false, ct));
+        public async Task<IActionResult> Completa() =>
+            Ok(await _service.SincronizarTudoAsync(false, _ateDesligar));
 
         /// <summary>
         /// Testa a leitura da OLX com a configuração atual (só a 1ª página, nada é salvo).

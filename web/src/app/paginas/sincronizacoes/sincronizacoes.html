@@ -1,12 +1,12 @@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
   <div>
     <h1 class="titulo-pagina">Histórico de sincronizações</h1>
-    <p class="subtitulo-pagina">Cada leitura da OLX e cada envio ao catálogo fica registrado aqui.</p>
+    <p class="subtitulo-pagina">Cada leitura dos anúncios e cada envio ao catálogo fica registrado aqui.</p>
   </div>
   <div class="d-flex gap-2">
     <select class="form-select" [(ngModel)]="tipo" (ngModelChange)="carregar(1)" aria-label="Tipo">
       <option value="">Todos</option>
-      <option value="ImportacaoOlx">Leitura OLX</option>
+      <option value="ImportacaoOlx">Leitura dos anúncios</option>
       <option value="EnvioCatalogo">Envio ao catálogo</option>
     </select>
     <button class="btn btn-outline-primary" (click)="carregar()">Atualizar</button>

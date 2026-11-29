@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ConferenciaCatalogoComponent } from '../../componentes/conferencia-catalogo/conferencia-catalogo';
 import { CatalogoInfo, ProdutoCatalogo } from '../../models/catalogo';
 import { Imovel } from '../../models/imovel';
 import { CatalogoService } from '../../services/catalogo.service';
@@ -9,7 +10,7 @@ import { MensagemService } from '../../services/mensagem.service';
 
 @Component({
   selector: 'app-catalogo',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, ConferenciaCatalogoComponent],
   templateUrl: './catalogo.html',
 })
 export class Catalogo implements OnInit {
@@ -71,7 +72,7 @@ export class Catalogo implements OnInit {
     this.imovelService.vincular(this.imovelEscolhido, produto.retailerId).subscribe({
       next: () => {
         this.vinculando.set(null);
-        this.mensagens.sucesso('Vinculado. O produto será atualizado com os dados da OLX no próximo envio.');
+        this.mensagens.sucesso('Vinculado. O produto será atualizado com os dados do anúncio no próximo envio.');
         this.carregar();
       },
       error: (m: string) => this.mensagens.erro(m),

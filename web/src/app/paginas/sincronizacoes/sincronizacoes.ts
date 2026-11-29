@@ -41,6 +41,6 @@ export class Sincronizacoes implements OnInit {
   }
 
   protected rotuloTipo(tipo: TipoSincronizacao): string {
-    return tipo === 'ImportacaoOlx' ? 'Leitura OLX' : 'Envio ao catálogo';
+    return tipo === 'ImportacaoOlx' ? 'Leitura dos anúncios' : 'Envio ao catálogo';
   }
 }

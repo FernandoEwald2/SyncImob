@@ -25,7 +25,12 @@ namespace backend.Models
         /// <summary>Página pública da OLX (perfil do anunciante ou busca filtrada).</summary>
         PaginaOlx,
         /// <summary>Feed XML no padrão VRSync (Canal Pro / CRMs imobiliários).</summary>
-        FeedXml
+        FeedXml,
+        /// <summary>
+        /// Página da imobiliária na ZAP Imóveis / Viva Real / OLX, lida pelo botão no navegador do usuário
+        /// (esses sites bloqueiam a leitura direta pelo servidor).
+        /// </summary>
+        Navegador
     }
 
     /// <summary>

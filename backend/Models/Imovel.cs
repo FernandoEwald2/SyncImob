@@ -50,6 +50,11 @@ namespace backend.Models
         public string? RetailerIdVinculado { get; set; }
         /// <summary>retailer_id antigo que precisa ser apagado do catálogo no próximo envio.</summary>
         public string? RetailerIdAnterior { get; set; }
+        /// <summary>
+        /// O usuário confirmou que este imóvel ainda não está no catálogo (não é duplicado de
+        /// nenhum produto cadastrado à mão), então pode ser criado como produto novo.
+        /// </summary>
+        public bool ConfirmadoNovo { get; set; }
 
         /// <summary>Identificador do produto no catálogo da Meta (retailer_id).</summary>
         public string RetailerId => string.IsNullOrWhiteSpace(RetailerIdVinculado) ? $"olx-{CodigoOlx}" : RetailerIdVinculado!;

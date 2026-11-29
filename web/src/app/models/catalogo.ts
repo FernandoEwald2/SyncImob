@@ -18,3 +18,27 @@ export interface CatalogoInfo {
   nome: string | null;
   quantidadeProdutos: number | null;
 }
+
+/** Imóvel que provavelmente já está no catálogo (produto cadastrado à mão). */
+export interface SugestaoVinculo {
+  imovelId: string;
+  imovelCodigo: string;
+  imovelTitulo: string;
+  imovelPreco: number | null;
+  imovelImagem: string | null;
+  imovelLocal: string | null;
+  produtoId: string;
+  produtoRetailerId: string | null;
+  produtoNome: string | null;
+  produtoPreco: string | null;
+  produtoImagem: string | null;
+  pontuacao: number;
+  motivos: string[];
+}
+
+export interface ConferenciaCatalogo {
+  totalProdutosCatalogo: number;
+  produtosVinculados: number;
+  imoveisNovos: number;
+  sugestoes: SugestaoVinculo[];
+}

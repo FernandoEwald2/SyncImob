@@ -25,6 +25,7 @@ export interface Imovel {
   tituloEfetivo: string;
   precoEfetivo: number | null;
   sincronizarNoCatalogo: boolean;
+  confirmadoNovo: boolean;
   removidoNaOlx: boolean;
   status: StatusImovel;
   ultimaImportacaoEm: string | null;

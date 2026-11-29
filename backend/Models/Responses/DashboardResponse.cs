@@ -10,6 +10,8 @@ namespace backend.Models.Responses
         public int RemovidosNaOlx { get; set; }
         public bool CatalogoConfigurado { get; set; }
         public bool OlxConfigurada { get; set; }
+        /// <summary>Os anúncios chegam pelo botão no navegador (ZAP / Viva Real / OLX).</summary>
+        public bool FonteNavegador { get; set; }
         public bool SincronizacaoAutomatica { get; set; }
         public bool SincronizacaoEmAndamento { get; set; }
         public SincronizacaoLogResponse? UltimaImportacao { get; set; }

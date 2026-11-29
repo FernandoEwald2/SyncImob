@@ -36,6 +36,8 @@ namespace backend.Integracoes.Olx
             return config.TipoFonte switch
             {
                 TipoFonteOlx.FeedXml => await LerFeedXmlAsync(config, ct),
+                TipoFonteOlx.Navegador => throw new RegraNegocioException(
+                    "A fonte configurada é o botão no navegador: abra a página da imobiliária na ZAP Imóveis e clique no favorito \"Enviar ao painel\"."),
                 _ => await LerPaginaOlxAsync(config, ct)
             };
         }

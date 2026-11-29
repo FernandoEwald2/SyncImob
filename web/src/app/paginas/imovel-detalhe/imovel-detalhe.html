@@ -5,12 +5,12 @@
     <div>
       <h1 class="titulo-pagina">{{ i.tituloEfetivo }}</h1>
       <p class="subtitulo-pagina">
-        Cód. OLX {{ i.codigoOlx }} · ID no catálogo <code>{{ i.retailerId }}</code> ·
+        Cód. {{ i.codigoOlx }} · ID no catálogo <code>{{ i.retailerId }}</code> ·
         <app-status-badge [status]="i.status" />
       </p>
     </div>
     <div class="d-flex gap-2">
-      <a class="btn btn-outline-secondary" [href]="i.urlAnuncio" target="_blank" rel="noopener noreferrer">Ver na OLX</a>
+      <a class="btn btn-outline-secondary" [href]="i.urlAnuncio" target="_blank" rel="noopener noreferrer">Ver anúncio</a>
       <button class="btn btn-outline-danger" (click)="inativar()">Inativar</button>
     </div>
   </div>
@@ -19,7 +19,7 @@
     <div class="alert alert-danger"><strong>Erro no último envio:</strong> {{ i.ultimoErro }}</div>
   }
   @if (i.removidoNaOlx) {
-    <div class="alert alert-secondary">Este anúncio não foi encontrado na última leitura da OLX.</div>
+    <div class="alert alert-secondary">Este anúncio não foi encontrado na última leitura dos anúncios.</div>
   }
 
   <div class="row g-3">
@@ -40,7 +40,7 @@
       </div>
 
       <div class="card-painel p-3">
-        <h2 class="h6 fw-bold">Dados lidos da OLX</h2>
+        <h2 class="h6 fw-bold">Dados lidos do portal</h2>
         <dl class="row small mb-0">
           <dt class="col-4">Preço</dt><dd class="col-8">{{ i.preco != null ? (i.preco | currency: 'BRL') : '—' }}</dd>
           <dt class="col-4">Negócio</dt><dd class="col-8">{{ i.tipoNegocio ?? '—' }}</dd>
@@ -59,7 +59,7 @@
     <div class="col-lg-6">
       <form class="card-painel p-3 mb-3" [formGroup]="form" (ngSubmit)="salvar()">
         <h2 class="h6 fw-bold">Como aparece no catálogo do WhatsApp</h2>
-        <p class="small text-muted">Deixe em branco para usar o valor da OLX.</p>
+        <p class="small text-muted">Deixe em branco para usar o valor do anúncio.</p>
 
         <div class="form-check form-switch mb-3">
           <input id="sinc" class="form-check-input" type="checkbox" role="switch" formControlName="sincronizarNoCatalogo" />
@@ -72,11 +72,11 @@
         </div>
         <div class="mb-3">
           <label class="form-label" for="preco">Preço (R$)</label>
-          <input id="preco" type="number" min="0" step="0.01" class="form-control" formControlName="precoPersonalizado" [placeholder]="i.preco ?? 'Sem preço na OLX'" />
+          <input id="preco" type="number" min="0" step="0.01" class="form-control" formControlName="precoPersonalizado" [placeholder]="i.preco ?? 'Sem preço no anúncio'" />
         </div>
         <div class="mb-3">
           <label class="form-label" for="descricao">Descrição</label>
-          <textarea id="descricao" rows="7" class="form-control" formControlName="descricaoPersonalizada" placeholder="Descrição da OLX"></textarea>
+          <textarea id="descricao" rows="7" class="form-control" formControlName="descricaoPersonalizada" placeholder="Descrição do anúncio"></textarea>
         </div>
         <button class="btn btn-primary" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando...' : 'Salvar' }}</button>
       </form>
@@ -85,7 +85,7 @@
         <h2 class="h6 fw-bold">Vincular a um produto que já existe no catálogo</h2>
         <p class="small text-muted">
           Se este imóvel já foi cadastrado à mão no catálogo do WhatsApp, informe o <em>ID do conteúdo</em> (retailer_id)
-          dele. Assim o produto existente passa a ser atualizado pela OLX em vez de criar um duplicado.
+          dele. Assim o produto existente passa a ser atualizado pelo anúncio em vez de criar um duplicado.
           Você encontra os IDs na tela "Catálogo WhatsApp".
         </p>
         <div class="input-group">

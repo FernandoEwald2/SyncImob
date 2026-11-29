@@ -4,6 +4,7 @@ import { ApiService } from './api.service';
 import { PagedResponse } from '../models/paged-response';
 import {
   Dashboard,
+  ImportacaoNavegador,
   PreviaOlx,
   ResultadoSincronizacao,
   SincronizacaoLog,
@@ -21,6 +22,10 @@ export class SincronizacaoService {
 
   importarOlx(): Observable<SincronizacaoLog> {
     return this.api.post<SincronizacaoLog>('Sincronizacao/importar-olx');
+  }
+
+  importarNavegador(dados: ImportacaoNavegador): Observable<SincronizacaoLog> {
+    return this.api.post<SincronizacaoLog>('Sincronizacao/importar-navegador', dados);
   }
 
   enviarCatalogo(): Observable<SincronizacaoLog> {

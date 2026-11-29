@@ -1,0 +1,54 @@
+<div class="mb-4">
+  <h1 class="titulo-pagina">Importar anúncios do portal</h1>
+  <p class="subtitulo-pagina">Anúncios enviados pelo botão "Enviar ao painel", a partir da página da imobiliária.</p>
+</div>
+
+<div class="card-painel p-4" style="max-width: 760px">
+  @if (resultado(); as r) {
+    <h2 class="h5">{{ r.sucesso ? 'Importação concluída' : 'A importação falhou' }}</h2>
+    <p class="mb-3">{{ r.mensagem }}</p>
+    <p class="text-muted small">
+      Antes de enviar ao WhatsApp, confira se algum desses imóveis já está no catálogo (cadastrado à mão),
+      para não ficar duplicado.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" routerLink="../catalogo">Conferir duplicados no catálogo</a>
+      <a class="btn btn-outline-secondary" routerLink="../imoveis">Ver imóveis</a>
+    </div>
+  } @else if (dados(); as d) {
+    <h2 class="h5">Recebido de {{ site() }}</h2>
+    <p class="mb-1">{{ d.paginas.length }} página(s) lida(s){{ progresso() ? ', ' + progresso()!.anuncios + ' anúncio(s) encontrados' : '' }}.</p>
+    @if (!d.completa) {
+      <div class="alert alert-warning small">
+        Nem todas as páginas puderam ser lidas. Os anúncios recebidos serão importados, mas nenhum imóvel será
+        retirado do catálogo nesta importação.
+      </div>
+    }
+    <button class="btn btn-primary mt-2" (click)="importar()" [disabled]="importando()">
+      {{ importando() ? 'Importando…' : 'Importar anúncios' }}
+    </button>
+  } @else if (semJanela()) {
+    <h2 class="h5">Como usar</h2>
+    <ol class="mb-0">
+      <li>Em <a routerLink="../configuracoes">Configurações</a>, arraste o botão <strong>Enviar ao painel</strong> para a barra de favoritos.</li>
+      <li>Abra a página da imobiliária na ZAP Imóveis (ex.: zapimoveis.com.br/imobiliaria/...).</li>
+      <li>Clique no favorito <strong>Enviar ao painel</strong>. Esta tela abre sozinha com os anúncios.</li>
+    </ol>
+  } @else {
+    <h2 class="h5">Lendo as páginas do portal…</h2>
+    @if (progresso(); as p) {
+      <p class="mb-0">{{ p.paginas }} página(s), {{ p.anuncios }} anúncio(s) até agora.</p>
+    } @else {
+      <p class="mb-0 text-muted">Aguarde. Não feche a aba do portal até terminar.</p>
+    }
+    @if (demorou()) {
+      <div class="alert alert-warning small mt-3 mb-0">
+        Está demorando mais que o normal. Volte à aba da ZAP: se aparecer uma verificação ou erro, resolva lá e
+        clique no favorito de novo.
+      </div>
+    }
+    <div class="progress mt-3" role="progressbar" aria-label="Lendo páginas">
+      <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+    </div>
+  }
+</div>

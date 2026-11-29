@@ -2,6 +2,7 @@ using backend.Mapeadores;
 using backend.Integracoes.Meta;
 using backend.Integracoes.Olx;
 using backend.Models;
+using backend.Models.Requests;
 using backend.Models.Responses;
 using backend.Repositories;
 using backend.Utils;
@@ -48,6 +49,16 @@ namespace backend.Services
             return (await ExecutarImportacaoAsync(automatica, ct)).ParaResponse();
         }
 
+        public async Task<SincronizacaoLogResponse> ImportarDoNavegadorAsync(ImportarNavegadorRequest request)
+        {
+            if (!LeitorNavegador.OrigemPermitida(request.Origem))
+                throw new RegraNegocioException("Os anúncios precisam vir de uma página https da ZAP Imóveis, Viva Real ou OLX.");
+
+            var anuncios = LeitorNavegador.Extrair(request);
+            using var _ = await _lock.AdquirirAsync();
+            return (await ImportarAnunciosAsync(false, () => Task.FromResult(anuncios), request.Completa)).ParaResponse();
+        }
+
         public async Task<SincronizacaoLogResponse> EnviarCatalogoAsync(bool automatica = false, CancellationToken ct = default)
         {
             using var _ = await _lock.AdquirirAsync();
@@ -57,11 +68,14 @@ namespace backend.Services
         public async Task<ResultadoSincronizacaoResponse> SincronizarTudoAsync(bool automatica = false, CancellationToken ct = default)
         {
             using var _ = await _lock.AdquirirAsync();
-            var importacao = await ExecutarImportacaoAsync(automatica, ct);
+            var config = await _configuracao.ObterAsync();
+
+            // Com o botão do navegador, a leitura dos anúncios é feita pelo usuário: aqui só envia
+            var importacao = config.TipoFonte == TipoFonteOlx.Navegador ? null : await ExecutarImportacaoAsync(automatica, ct);
             var envio = await ExecutarEnvioAsync(automatica, ct);
             return new ResultadoSincronizacaoResponse
             {
-                Importacao = importacao.ParaResponse(),
+                Importacao = importacao?.ParaResponse(),
                 Envio = envio.ParaResponse(),
             };
         }
@@ -115,9 +129,13 @@ namespace backend.Services
                 Ignorados = Qtd(StatusImovel.Ignorado),
                 RemovidosNaOlx = await _imoveis.ContarRemovidosNaOlxAsync(),
                 CatalogoConfigurado = !string.IsNullOrWhiteSpace(config.MetaCatalogoId) && !string.IsNullOrWhiteSpace(config.MetaAccessToken),
-                OlxConfigurada = config.TipoFonte == TipoFonteOlx.FeedXml
-                    ? !string.IsNullOrWhiteSpace(config.FeedXmlUrl)
-                    : !string.IsNullOrWhiteSpace(config.OlxUrl),
+                OlxConfigurada = config.TipoFonte switch
+                {
+                    TipoFonteOlx.FeedXml => !string.IsNullOrWhiteSpace(config.FeedXmlUrl),
+                    TipoFonteOlx.Navegador => true,
+                    _ => !string.IsNullOrWhiteSpace(config.OlxUrl),
+                },
+                FonteNavegador = config.TipoFonte == TipoFonteOlx.Navegador,
                 SincronizacaoAutomatica = config.SincronizacaoAutomatica,
                 SincronizacaoEmAndamento = _lock.EmAndamento,
                 UltimaImportacao = ultimaImportacao == null ? null : ultimaImportacao.ParaResponse(),
@@ -130,11 +148,20 @@ namespace backend.Services
         // ------------------------------------------------------------------
         private async Task<SincronizacaoLog> ExecutarImportacaoAsync(bool automatica, CancellationToken ct)
         {
+            var config = await _configuracao.ObterAsync();
+            return await ImportarAnunciosAsync(automatica, () => _olx.ObterAnunciosAsync(config, ct), permitirRemocao: true);
+        }
+
+        /// <summary>Grava na base os anúncios lidos (de qualquer fonte).</summary>
+        /// <param name="automatica">Se foi disparada pela sincronização automática.</param>
+        /// <param name="lerAnuncios">Leitura dos anúncios.</param>
+        /// <param name="permitirRemocao">Se os imóveis que não vieram na leitura devem ser considerados fora do ar.</param>
+        private async Task<SincronizacaoLog> ImportarAnunciosAsync(bool automatica, Func<Task<List<AnuncioOlx>>> lerAnuncios, bool permitirRemocao)
+        {
             var log = await IniciarLogAsync(TipoSincronizacao.ImportacaoOlx, automatica);
             try
             {
-                var config = await _configuracao.ObterAsync();
-                var anuncios = await _olx.ObterAnunciosAsync(config, ct);
+                var anuncios = await lerAnuncios();
                 log.Lidos = anuncios.Count;
 
                 if (anuncios.Count == 0)
@@ -170,7 +197,7 @@ namespace backend.Services
                 }
 
                 // Anúncios que sumiram da OLX saem do catálogo
-                foreach (var imovel in existentes.Values.Where(i => i.Ativo && !i.RemovidoNaOlx && !codigosLidos.Contains(i.CodigoOlx)))
+                foreach (var imovel in existentes.Values.Where(i => permitirRemocao && i.Ativo && !i.RemovidoNaOlx && !codigosLidos.Contains(i.CodigoOlx)))
                 {
                     imovel.RemovidoNaOlx = true;
                     ImovelRegras.AtualizarStatus(imovel);
@@ -179,7 +206,7 @@ namespace backend.Services
 
                 await _imoveis.SaveChangesAsync();
                 return await FinalizarLogAsync(log, true,
-                    $"{log.Lidos} anúncios lidos: {log.Novos} novos, {log.Atualizados} alterados, {log.Removidos} saíram da OLX.");
+                    $"{log.Lidos} anúncios lidos: {log.Novos} novos, {log.Atualizados} alterados, {log.Removidos} saíram do ar.");
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -201,6 +228,9 @@ namespace backend.Services
                 var candidatos = await _imoveis.GetParaEnvioAsync();
                 log.Lidos = candidatos.Count;
 
+                var possiveisDuplicados = await BloquearPossiveisDuplicadosAsync(config, candidatos, ct);
+                log.Erros += possiveisDuplicados.Count;
+
                 var operacoes = new List<ItemLoteMeta>();
                 var atualizacoes = new Dictionary<string, Imovel>();
                 var remocoes = new Dictionary<string, Imovel>();
@@ -208,6 +238,8 @@ namespace backend.Services
 
                 foreach (var imovel in candidatos)
                 {
+                    if (possiveisDuplicados.Contains(imovel.Id)) continue;
+
                     if (!string.IsNullOrWhiteSpace(imovel.RetailerIdAnterior) && imovel.RetailerIdAnterior != imovel.RetailerId)
                     {
                         operacoes.Add(MetaProdutoBuilder.MontarRemocao(imovel.RetailerIdAnterior));
@@ -341,6 +373,34 @@ namespace backend.Services
             }
 
             return erros;
+        }
+
+        /// <summary>
+        /// Antes de criar produtos novos, confere se o imóvel já não está no catálogo
+        /// (cadastrado à mão no WhatsApp). Os prováveis duplicados não são enviados e ficam
+        /// com erro até o usuário vincular ou confirmar que é outro imóvel.
+        /// </summary>
+        private async Task<HashSet<Guid>> BloquearPossiveisDuplicadosAsync(Configuracao config, List<Imovel> candidatos, CancellationToken ct)
+        {
+            var novos = candidatos
+                .Where(i => ImovelRegras.DeveEstarNoCatalogo(i) && i.HashEnviado == null &&
+                            string.IsNullOrWhiteSpace(i.RetailerIdVinculado) && !i.ConfirmadoNovo)
+                .ToList();
+            if (novos.Count == 0) return new HashSet<Guid>();
+
+            var produtos = await _meta.ListarProdutosAsync(config, ct);
+            var nossos = (await _imoveis.GetMapaRetailerIdsAsync()).Keys.ToHashSet();
+            var livres = produtos.Where(p => p.RetailerId == null || !nossos.Contains(p.RetailerId)).ToList();
+
+            var bloqueados = new HashSet<Guid>();
+            foreach (var s in ConciliacaoRegras.Sugerir(novos, livres))
+            {
+                MarcarErro(s.Imovel,
+                    $"Pode já estar no catálogo como \"{s.Produto.Nome}\" ({string.Join(", ", s.Motivos)}). " +
+                    "Confira em Catálogo WhatsApp → Conferir duplicados.");
+                bloqueados.Add(s.Imovel.Id);
+            }
+            return bloqueados;
         }
 
         private static void MarcarErro(Imovel imovel, string mensagem)

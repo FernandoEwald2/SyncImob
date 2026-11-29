@@ -9,6 +9,8 @@ import { SincronizacaoService } from '../../services/sincronizacao.service';
 import { CatalogoService } from '../../services/catalogo.service';
 import { AuthService } from '../../services/auth.service';
 import { MensagemService } from '../../services/mensagem.service';
+import { ImportacaoNavegadorService } from '../../services/importacao-navegador.service';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-configuracoes',
@@ -22,6 +24,10 @@ export class Configuracoes implements OnInit {
   private readonly catalogoService = inject(CatalogoService);
   private readonly authService = inject(AuthService);
   private readonly mensagens = inject(MensagemService);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  /** Favorito "Enviar ao painel". O código é gerado por nós (não vem de fora), por isso pode ser marcado como seguro. */
+  protected readonly bookmarklet: SafeUrl = this.sanitizer.bypassSecurityTrustUrl(inject(ImportacaoNavegadorService).bookmarklet());
 
   protected readonly atual = signal<Configuracao | null>(null);
   protected readonly previa = signal<PreviaOlx | null>(null);

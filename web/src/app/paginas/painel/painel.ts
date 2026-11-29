@@ -19,7 +19,7 @@ export class Painel {
 
   protected readonly menu: MenuItem[] = [
     { label: 'Dashboard', rota: 'dashboard', icone: 'M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z' },
-    { label: 'Imóveis OLX', rota: 'imoveis', icone: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z' },
+    { label: 'Imóveis', rota: 'imoveis', icone: 'M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8h5Z' },
     {
       label: 'Catálogo WhatsApp',
       rota: 'catalogo',

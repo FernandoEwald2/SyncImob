@@ -1,16 +1,20 @@
 <div class="mb-4">
   <h1 class="titulo-pagina">Configurações</h1>
-  <p class="subtitulo-pagina">De onde ler os anúncios da OLX e para qual catálogo do WhatsApp enviar.</p>
+  <p class="subtitulo-pagina">De onde ler os anúncios (OLX, ZAP ou feed do Canal Pro) e para qual catálogo do WhatsApp enviar.</p>
 </div>
 
 <form [formGroup]="form" (ngSubmit)="salvar()">
   <div class="row g-3">
     <div class="col-lg-6">
       <div class="card-painel p-3 h-100">
-        <h2 class="h6 fw-bold">1. OLX (origem)</h2>
+        <h2 class="h6 fw-bold">1. Anúncios (origem)</h2>
 
         <div class="mb-3">
           <label class="form-label d-block">Ler anúncios de</label>
+          <div class="form-check form-check-inline">
+            <input id="fonteNavegador" class="form-check-input" type="radio" value="Navegador" formControlName="tipoFonte" />
+            <label class="form-check-label" for="fonteNavegador">ZAP Imóveis (botão no navegador)</label>
+          </div>
           <div class="form-check form-check-inline">
             <input id="fontePagina" class="form-check-input" type="radio" value="PaginaOlx" formControlName="tipoFonte" />
             <label class="form-check-label" for="fontePagina">Página da OLX</label>
@@ -41,17 +45,39 @@
               </div>
             </div>
           </div>
-        } @else {
+        } @else if (form.controls.tipoFonte.value === 'FeedXml') {
           <div class="mb-3">
             <label class="form-label" for="feedXmlUrl">URL do feed XML (padrão VRSync)</label>
             <input id="feedXmlUrl" class="form-control" formControlName="feedXmlUrl" placeholder="https://seu-crm.com.br/feed/olx.xml" />
             <div class="form-text">É o mesmo arquivo que o seu CRM envia para o Canal Pro do Grupo OLX/ZAP.</div>
           </div>
+        } @else {
+          <div class="mb-3 small">
+            <p class="mb-2">
+              O Canal Pro publica os anúncios na OLX, ZAP Imóveis e Viva Real. A ZAP bloqueia a leitura feita por servidores,
+              então a leitura é feita pelo seu navegador, a partir da página da imobiliária.
+            </p>
+            <ol class="ps-3 mb-2">
+              <li>Arraste este botão para a barra de favoritos do navegador:
+                <a class="btn btn-sm btn-success ms-1" [href]="bookmarklet" (click)="$event.preventDefault()"
+                   title="Arraste para a barra de favoritos">Enviar ao painel</a>
+              </li>
+              <li>Abra a página da imobiliária na ZAP (ex.: <code>zapimoveis.com.br/imobiliaria/94880/</code>).</li>
+              <li>Clique no favorito <strong>Enviar ao painel</strong>. Ele passa pelas páginas (venda e aluguel) e abre
+                o painel com os anúncios para importar.</li>
+            </ol>
+            <p class="text-muted mb-0">
+              Faça isso sempre que cadastrar ou alterar imóveis no Canal Pro. A sincronização automática continua
+              enviando ao WhatsApp o que mudou.
+            </p>
+          </div>
         }
 
+        @if (form.controls.tipoFonte.value !== 'Navegador') {
         <button type="button" class="btn btn-outline-primary" (click)="testarOlx()" [disabled]="testando() === 'olx'">
           {{ testando() === 'olx' ? 'Lendo a OLX...' : 'Salvar e testar leitura' }}
         </button>
+        }
 
         @if (previa(); as p) {
           <div class="alert mt-3 mb-0" [class.alert-success]="p.quantidade > 0" [class.alert-warning]="p.quantidade === 0">
@@ -108,7 +134,7 @@
           <div class="col-md-4">
             <div class="form-check form-switch">
               <input id="auto" class="form-check-input" type="checkbox" role="switch" formControlName="sincronizacaoAutomatica" />
-              <label class="form-check-label" for="auto">Ler a OLX e atualizar o catálogo sozinho</label>
+              <label class="form-check-label" for="auto">Atualizar o catálogo sozinho (envia o que mudou; com feed ou página da OLX, também lê os anúncios)</label>
             </div>
           </div>
           <div class="col-md-3">

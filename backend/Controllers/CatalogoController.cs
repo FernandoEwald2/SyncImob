@@ -26,5 +26,19 @@ namespace backend.Controllers
         /// </summary>
         [HttpGet("produtos")]
         public async Task<IActionResult> Produtos() => Ok(await _service.ListarProdutosAsync());
+
+        /// <summary>
+        /// Confere quais imóveis provavelmente já estão no catálogo (produtos cadastrados à mão),
+        /// para vincular em vez de criar duplicados.
+        /// </summary>
+        [HttpGet("conferencia")]
+        public async Task<IActionResult> Conferencia() => Ok(await _service.ConferirAsync());
+
+        /// <summary>
+        /// Vincula vários imóveis aos produtos que já existem no catálogo.
+        /// </summary>
+        [HttpPost("conferencia/vincular")]
+        public async Task<IActionResult> VincularLote([FromBody] Models.Requests.VincularLoteRequest request) =>
+            Ok(new { vinculados = await _service.VincularLoteAsync(request) });
     }
 }

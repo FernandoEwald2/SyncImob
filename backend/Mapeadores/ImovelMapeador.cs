@@ -34,6 +34,7 @@ namespace backend.Mapeadores
             TituloEfetivo = i.TituloEfetivo,
             PrecoEfetivo = i.PrecoEfetivo,
             SincronizarNoCatalogo = i.SincronizarNoCatalogo,
+            ConfirmadoNovo = i.ConfirmadoNovo,
             RemovidoNaOlx = i.RemovidoNaOlx,
             Status = i.Status.ToString(),
             UltimaImportacaoEm = i.UltimaImportacaoEm,

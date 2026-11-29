@@ -40,6 +40,24 @@ namespace backend.Integracoes.Olx
         }
 
         /// <summary>
+        /// Extrai anúncios de um JSON já separado da página (ex.: o "__NEXT_DATA__" enviado pelo navegador).
+        /// </summary>
+        public static List<AnuncioOlx> ExtrairDeJson(string json)
+        {
+            var anuncios = new Dictionary<string, AnuncioOlx>();
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                Percorrer(doc.RootElement, anuncios, 0);
+            }
+            catch (JsonException)
+            {
+                // Não é JSON válido: ignora
+            }
+            return anuncios.Values.Where(a => !string.IsNullOrWhiteSpace(a.Titulo)).ToList();
+        }
+
+        /// <summary>
         /// Extrai o código do anúncio a partir da URL (a OLX termina as URLs com "-{codigo}").
         /// </summary>
         public static string? CodigoDaUrl(string url)

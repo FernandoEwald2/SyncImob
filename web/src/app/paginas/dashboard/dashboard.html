@@ -1,13 +1,18 @@
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
   <div>
     <h1 class="titulo-pagina">Dashboard</h1>
-    <p class="subtitulo-pagina">Anúncios da OLX espelhados no catálogo do WhatsApp Business.</p>
+    <p class="subtitulo-pagina">Anúncios do Canal Pro (OLX / ZAP) espelhados no catálogo do WhatsApp Business.</p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('importar')">
-      @if (executando() === 'importar') { <span class="spinner-border spinner-border-sm me-1"></span> }
-      1. Ler OLX
-    </button>
+    @if (dados()?.fonteNavegador) {
+      <a class="btn btn-outline-primary" routerLink="../configuracoes"
+         title="Os anúncios da ZAP são lidos pelo favorito 'Enviar ao painel' no seu navegador">1. Ler da ZAP (favorito)</a>
+    } @else {
+      <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('importar')">
+        @if (executando() === 'importar') { <span class="spinner-border spinner-border-sm me-1"></span> }
+        1. Ler OLX
+      </button>
+    }
     <button class="btn btn-outline-primary" [disabled]="!!executando()" (click)="executar('enviar')">
       @if (executando() === 'enviar') { <span class="spinner-border spinner-border-sm me-1"></span> }
       2. Enviar ao catálogo
@@ -23,7 +28,7 @@
   @if (!d.olxConfigurada || !d.catalogoConfigurado) {
     <div class="alert alert-warning">
       <strong>Configuração incompleta.</strong>
-      @if (!d.olxConfigurada) { Falta informar de onde ler os anúncios da OLX. }
+      @if (!d.olxConfigurada) { Falta informar de onde ler os anúncios. }
       @if (!d.catalogoConfigurado) { Falta o ID do catálogo e o token da Meta. }
       <a routerLink="../configuracoes" class="alert-link">Abrir configurações</a>
     </div>
@@ -60,14 +65,14 @@
     </div>
     <div class="col-6 col-lg">
       <div class="card-painel indicador">
-        <span class="indicador-rotulo">Saíram da OLX</span>
+        <span class="indicador-rotulo">Saíram do ar</span>
         <span class="indicador-valor">{{ d.removidosNaOlx }}</span>
       </div>
     </div>
   </div>
 
   <div class="row g-3">
-    @for (bloco of [{ titulo: 'Última leitura da OLX', log: d.ultimaImportacao }, { titulo: 'Último envio ao catálogo', log: d.ultimoEnvio }]; track bloco.titulo) {
+    @for (bloco of [{ titulo: 'Última leitura dos anúncios', log: d.ultimaImportacao }, { titulo: 'Último envio ao catálogo', log: d.ultimoEnvio }]; track bloco.titulo) {
       <div class="col-lg-6">
         <div class="card-painel p-3 h-100">
           <h2 class="h6 fw-bold mb-3">{{ bloco.titulo }}</h2>

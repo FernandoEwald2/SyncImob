@@ -1,6 +1,6 @@
 <div class="mb-4">
-  <h1 class="titulo-pagina">Imóveis da OLX</h1>
-  <p class="subtitulo-pagina">Tudo que foi lido da OLX. Escolha o que vai para o catálogo e ajuste título, descrição e preço.</p>
+  <h1 class="titulo-pagina">Imóveis</h1>
+  <p class="subtitulo-pagina">Tudo que foi lido dos portais (Canal Pro). Escolha o que vai para o catálogo e ajuste título, descrição e preço.</p>
 </div>
 
 <div class="card-painel p-3 mb-3">
@@ -31,7 +31,7 @@
     <div class="col-md-2">
       <div class="form-check mb-2">
         <input id="removidos" name="removidos" type="checkbox" class="form-check-input" [(ngModel)]="filtro.incluirRemovidos" />
-        <label class="form-check-label small" for="removidos">Incluir os que saíram da OLX</label>
+        <label class="form-check-label small" for="removidos">Incluir os que saíram do ar</label>
       </div>
     </div>
     <div class="col-md-2 d-grid">
@@ -82,7 +82,7 @@
               <div class="fw-semibold">{{ i.tituloEfetivo }}</div>
               <small class="text-muted">
                 Cód. {{ i.codigoOlx }} · {{ i.tipoNegocio ?? '—' }}
-                @if (i.removidoNaOlx) { · <span class="text-danger">saiu da OLX</span> }
+                @if (i.removidoNaOlx) { · <span class="text-danger">saiu do ar</span> }
               </small>
               @if (i.status === 'Erro' && i.ultimoErro) {
                 <div class="small text-danger">{{ i.ultimoErro }}</div>
@@ -108,7 +108,7 @@
         } @empty {
           <tr>
             <td colspan="7" class="text-center text-muted py-5">
-              Nenhum imóvel. Configure a OLX e clique em "Ler OLX" no dashboard.
+              Nenhum imóvel. Configure a origem dos anúncios em Configurações e faça a primeira leitura.
             </td>
           </tr>
         }

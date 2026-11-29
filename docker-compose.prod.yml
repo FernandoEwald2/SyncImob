@@ -1,0 +1,19 @@
+# Ajustes de PRODUÇÃO (VPS), aplicados por cima do docker-compose.yml.
+#
+# Não precisa digitar os dois arquivos: o .env da VPS tem
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+# e aí basta  docker compose up -d --build
+#
+# - Nenhuma porta aberta na VPS: o painel não publica porta nenhuma.
+# - O container imoveis-web entra também na rede "gateway" (criada pelo projeto do Gateway), e o Nginx do
+#   Gateway encaminha https://imoveis.localinfo.com.br para http://imoveis-web:80 (ver docs/DEPLOY.md).
+# - Banco e API continuam só na rede interna "imoveis": o Gateway não enxerga nenhum dos dois.
+
+services:
+  web:
+    ports: !reset []
+    networks: [imoveis, gateway]
+
+networks:
+  gateway:
+    external: true

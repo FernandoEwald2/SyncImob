@@ -26,6 +26,7 @@ namespace backend.Models.Responses
         public string TituloEfetivo { get; set; } = string.Empty;
         public decimal? PrecoEfetivo { get; set; }
         public bool SincronizarNoCatalogo { get; set; }
+        public bool ConfirmadoNovo { get; set; }
         public bool RemovidoNaOlx { get; set; }
         public string Status { get; set; } = string.Empty;
         public DateTime? UltimaImportacaoEm { get; set; }

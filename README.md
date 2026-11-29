@@ -1,8 +1,9 @@
 # WhatsApp Sheila — OLX → Catálogo do WhatsApp Business
 
-Sistema que **lê os anúncios de imóveis da OLX** (Canal Pro / perfil do anunciante) e
-**mantém o catálogo do WhatsApp Business atualizado** com eles: cria os novos, atualiza
-preço/fotos/descrição quando mudam e remove os que saíram da OLX.
+Sistema que **lê os anúncios de imóveis publicados pelo Canal Pro** (ZAP Imóveis, OLX ou
+feed XML) e **mantém o catálogo do WhatsApp Business atualizado** com eles: cria os novos,
+atualiza preço/fotos/descrição quando mudam, remove os que saíram do ar e **não duplica** os
+imóveis que já estavam no catálogo.
 
 - **Backend:** .NET 9 (ASP.NET Core Web API) + Entity Framework Core + PostgreSQL
 - **Painel:** Angular 20 + Bootstrap 5 (standalone components, signals)
@@ -14,8 +15,8 @@ preço/fotos/descrição quando mudam e remove os que saíram da OLX.
 ## Como funciona
 
 ```
- OLX (página do anunciante ou feed XML do Canal Pro)
-        │  1. Ler OLX  (manual ou automático)
+ Canal Pro → ZAP Imóveis (botão no navegador), página da OLX ou feed XML
+        │  1. Ler os anúncios
         ▼
  Base local (PostgreSQL) ── painel: escolher o que vai, ajustar título/preço,
         │                          vincular a produtos que já existem
@@ -34,6 +35,7 @@ lote é conferido para marcar os itens rejeitados com a mensagem de erro da Meta
 |---|---|
 | **Escrever no catálogo do WhatsApp** | ✅ Via Graph API da Meta, **gratuito**. O catálogo precisa estar no **Gerenciador de Comércio (Commerce Manager)** e conectado ao WhatsApp Business. Um catálogo criado só dentro do app no celular **não tem API** — nesse caso crie um catálogo no Commerce Manager e conecte-o ao número (no app: *Ferramentas comerciais → Catálogo*, ou pelo Meta Business Suite). |
 | **Ler a OLX** | ⚠️ A OLX **não tem API pública de leitura** de anúncios. O sistema oferece duas formas: **(a) página pública** do perfil/busca da OLX (lê o JSON que a própria página carrega) e **(b) feed XML VRSync**, o formato que CRMs enviam ao Canal Pro. A opção (b) é a mais estável. A (a) pode ser bloqueada pela OLX de tempos em tempos e os termos de uso da OLX restringem acesso automatizado — use com intervalos longos (o padrão é 60 min e há pausas entre as páginas). |
+| **Ler a ZAP Imóveis** | ✅ O Canal Pro publica o mesmo anúncio na OLX, ZAP e Viva Real. A ZAP bloqueia leitura por servidores (Cloudflare), então a leitura é feita **pelo navegador do usuário**: um favorito *Enviar ao painel* lê os dados estruturados públicos (schema.org) da página da imobiliária, passa pelas páginas de venda e aluguel com pausa de 1 s e entrega ao painel. Testado com `zapimoveis.com.br/imobiliaria/94880/`: 224 anúncios, todos com preço, fotos, bairro e descrição. |
 | **Imóveis no catálogo** | O WhatsApp só aceita catálogo de **produtos**. Cada imóvel vira um produto com título, preço, fotos (até 20), descrição com quartos/banheiros/vagas/área/bairro e link para o anúncio na OLX. |
 
 ---
@@ -70,7 +72,11 @@ WatsAppSheila/
 │   ├── nginx.conf
 │   └── Dockerfile
 ├── database/                    Documentação do banco
-├── docker-compose.yml           Produção (tudo em containers)
+├── docker/gateway/imoveis.conf  Bloco para o Nginx do Gateway (domínio imoveis.localinfo.com.br)
+├── docker/vps/backup.sh         Backup diário do banco na VPS
+├── docs/DEPLOY.md               Passo a passo da VPS
+├── docker-compose.yml           Os 3 containers (banco, API, painel)
+├── docker-compose.prod.yml      Ajustes da VPS (sem porta, rede do Gateway)
 ├── docker-compose.dev.yml       Só o Postgres, para desenvolver
 └── .env.example
 ```
@@ -79,12 +85,28 @@ WatsAppSheila/
 
 ## Rodando com Docker (recomendado)
 
+São 3 containers: `imoveis-postgres` (banco só desta aplicação), `imoveis-api` e `imoveis-web` (painel + `/api`).
+
 ```powershell
 copy .env.example .env      # depois edite as senhas no .env
 docker compose up -d --build
 ```
 
-Abra **http://localhost:8080** e entre com `ADMIN_LOGIN` / `ADMIN_SENHA` do `.env`.
+Abra **http://localhost:8090** e entre com `ADMIN_LOGIN` / `ADMIN_SENHA` do `.env`.
+
+### Na VPS (imoveis.localinfo.com.br, atrás do Gateway)
+
+Passo a passo completo em [docs/DEPLOY.md](docs/DEPLOY.md). Depois da primeira instalação, atualizar é só:
+
+```bash
+cd /opt/imoveis
+git pull
+docker compose up -d --build
+```
+
+No `.env` da VPS fica `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`. Com isso o painel não abre
+porta nenhuma, entra na rede Docker `gateway`, e o Nginx do Gateway encaminha o domínio para ele
+(bloco pronto em [docker/gateway/imoveis.conf](docker/gateway/imoveis.conf)).
 
 ## Rodando local para desenvolvimento
 
@@ -115,23 +137,45 @@ Testes: `dotnet test` na raiz.
    com a permissão **`catalog_management`** e validade **"Nunca"**.
 4. Cole ID e token no painel e clique em **Salvar e testar conexão**.
 
-### 2. OLX
+### 2. Origem dos anúncios
 
+- **ZAP Imóveis (botão no navegador)** — recomendado para quem cadastra direto no Canal Pro:
+  1. Em *Configurações*, escolha essa opção e **arraste o botão _Enviar ao painel_** para a
+     barra de favoritos do navegador.
+  2. Abra a página da imobiliária na ZAP (ex.: `https://www.zapimoveis.com.br/imobiliaria/94880/`).
+  3. Clique no favorito. Ele lê todas as páginas (venda e aluguel) e abre o painel com os
+     anúncios; clique em **Importar anúncios**. Permita pop-ups da ZAP se o navegador pedir.
+  4. Repita sempre que cadastrar ou alterar imóveis no Canal Pro. As fotos são pedidas à ZAP
+     em JPEG 1080 px, formato aceito pela Meta.
 - **Página da OLX:** cole a URL da página que lista todos os seus anúncios (perfil da loja /
   anunciante, ou uma busca filtrada). Clique em **Salvar e testar leitura**.
 - **Feed XML:** se você usa um CRM imobiliário que publica no Canal Pro, peça a ele a URL do
   feed XML (VRSync) e cole aqui.
 
-### 3. Vincular produtos que já existem
+### 3. Conferir duplicados (imóveis que já estão no catálogo)
 
-Se o catálogo já tem imóveis cadastrados à mão, abra **Catálogo WhatsApp**, clique em
-**Vincular** no produto e escolha o imóvel da OLX correspondente. O produto existente passa a
-ser atualizado pela OLX, sem duplicar.
+Se o catálogo já tem imóveis cadastrados à mão, abra **Catálogo WhatsApp → Conferir agora**.
+O sistema compara cada imóvel ainda não enviado com os produtos do catálogo e dá uma nota de
+0 a 100:
+
+- código do anúncio no ID ou no link do produto → 100;
+- mesmo preço (+35) ou preço até 5% diferente (+20);
+- palavras do nome do produto presentes no imóvel (até +40);
+- mesma área citada no nome (+15) e mesmo bairro (+10).
+
+Pares com nota 50 ou mais aparecem lado a lado. Marque e clique em **Vincular selecionados**
+(o produto existente passa a ser atualizado pelo anúncio, sem duplicar) ou em **É outro imóvel**.
+
+**Proteção no envio:** antes de criar um produto novo, o envio faz a mesma conferência. Um provável
+duplicado **não é enviado** e fica com erro explicando com qual produto se parece, até você
+vincular ou confirmar que é outro imóvel. Também dá para vincular um a um pelo botão **Vincular**
+da lista de produtos.
 
 ### 4. Automação
 
 Ligue **Sincronização automática** e escolha o intervalo (mínimo 15 min). A API faz
-*Ler OLX → Enviar ao catálogo* sozinha nesse intervalo.
+*Ler OLX → Enviar ao catálogo* sozinha nesse intervalo. Com a origem *ZAP Imóveis (botão no navegador)*,
+a automação só envia ao catálogo o que mudou — a leitura é feita pelo favorito.
 
 ---
 
@@ -142,6 +186,7 @@ Ligue **Sincronização automática** e escolha o intervalo (mínimo 15 min). A 
 | POST | `/api/Auth/login` | Login (JWT) |
 | GET | `/api/Sincronizacao/dashboard` | Resumo |
 | POST | `/api/Sincronizacao/importar-olx` | Lê a OLX |
+| POST | `/api/Sincronizacao/importar-navegador` | Recebe os anúncios enviados pelo favorito (ZAP / Viva Real / OLX) |
 | POST | `/api/Sincronizacao/enviar-catalogo` | Envia mudanças ao catálogo |
 | POST | `/api/Sincronizacao/completa` | Os dois acima |
 | GET | `/api/Imovel` | Lista (filtros + paginação) |
@@ -149,17 +194,17 @@ Ligue **Sincronização automática** e escolha o intervalo (mínimo 15 min). A 
 | PUT | `/api/Imovel/{id}/vincular` | Vincula a produto existente |
 | POST | `/api/Imovel/importar-url` | Importa anúncio avulso |
 | GET | `/api/Catalogo/produtos` | Produtos do catálogo (Meta) |
+| GET | `/api/Catalogo/conferencia` | Prováveis duplicados entre imóveis e produtos do catálogo |
+| POST | `/api/Catalogo/conferencia/vincular` | Vincula vários de uma vez |
+| PUT | `/api/Imovel/{id}/confirmar-novo` | Confirma que não é duplicado |
 | GET/PUT | `/api/Configuracao` | Configurações |
 
 Documentação completa no Swagger (`/swagger`).
 
 ---
 
-## Publicando no GitHub
+## Repositório
 
-```powershell
-git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
-git push -u origin main
-```
+https://github.com/FernandoEwald2/SyncImob
 
 O `.env` (com senhas) está no `.gitignore` e não é enviado.

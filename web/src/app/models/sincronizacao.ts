@@ -30,6 +30,7 @@ export interface Dashboard {
   removidosNaOlx: number;
   catalogoConfigurado: boolean;
   olxConfigurada: boolean;
+  fonteNavegador: boolean;
   sincronizacaoAutomatica: boolean;
   sincronizacaoEmAndamento: boolean;
   ultimaImportacao: SincronizacaoLog | null;
@@ -48,4 +49,11 @@ export interface StatusLote {
   totalErros: number;
   erros: { retailerId: string | null; mensagem: string }[];
   avisos: { retailerId: string | null; mensagem: string }[];
+}
+
+/** Anúncios lidos pelo botão "Enviar ao painel" no navegador (ZAP / Viva Real / OLX). */
+export interface ImportacaoNavegador {
+  origem: string;
+  completa: boolean;
+  paginas: { transacao: string | null; jsons: string[] }[];
 }

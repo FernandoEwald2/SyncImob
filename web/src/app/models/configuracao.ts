@@ -1,4 +1,4 @@
-export type TipoFonteOlx = 'PaginaOlx' | 'FeedXml';
+export type TipoFonteOlx = 'PaginaOlx' | 'FeedXml' | 'Navegador';
 
 export interface Configuracao {
   metaCatalogoId: string | null;

@@ -24,6 +24,10 @@ export class ImovelService {
     return this.api.put<Imovel>(`Imovel/${id}/vincular`, { retailerId });
   }
 
+  confirmarNovo(id: string, confirmado = true): Observable<Imovel> {
+    return this.api.put<Imovel>(`Imovel/${id}/confirmar-novo?confirmado=${confirmado}`, {});
+  }
+
   importarUrl(url: string): Observable<Imovel> {
     return this.api.post<Imovel>('Imovel/importar-url', { url });
   }

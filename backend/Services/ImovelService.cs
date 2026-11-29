@@ -112,6 +112,18 @@ namespace backend.Services
             return true;
         }
 
+        public async Task<ImovelResponse?> ConfirmarNovoAsync(Guid id, bool confirmado)
+        {
+            var imovel = await _repository.GetByIdAsync(id);
+            if (imovel == null) return null;
+
+            imovel.ConfirmadoNovo = confirmado;
+            if (confirmado && imovel.Status == StatusImovel.Erro) imovel.UltimoErro = null;
+            ImovelRegras.AtualizarStatus(imovel);
+            await _repository.SaveChangesAsync();
+            return imovel.ParaResponse();
+        }
+
         private static string? Vazio(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
     }
 }

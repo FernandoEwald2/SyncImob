@@ -57,6 +57,13 @@ namespace backend.Repositories
                 .Where(i => i.Status == StatusImovel.Pendente || i.Status == StatusImovel.Erro)
                 .ToListAsync();
 
+        public Task<List<Imovel>> GetSemProdutoNoCatalogoAsync() =>
+            _context.Imoveis
+                .Where(i => i.Ativo && !i.RemovidoNaOlx && i.SincronizarNoCatalogo &&
+                            i.HashEnviado == null && i.RetailerIdVinculado == null && !i.ConfirmadoNovo)
+                .OrderBy(i => i.Titulo)
+                .ToListAsync();
+
         public async Task<Dictionary<string, Imovel>> GetMapaRetailerIdsAsync()
         {
             var imoveis = await _context.Imoveis.AsNoTracking()
