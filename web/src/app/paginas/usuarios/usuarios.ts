@@ -66,11 +66,23 @@ export class Usuarios implements OnInit {
     return u.login === this.auth.login();
   }
 
+  /** Só o perfil Administrador ativa/desativa, ninguém desativa a si mesmo e o usuário principal nunca é desativado. */
+  protected podeMudarSituacao(u: Usuario): boolean {
+    return this.auth.administrador() && !this.ehEuMesmo(u) && !u.principal;
+  }
+
+  protected motivoSemSituacao(u: Usuario): string {
+    if (u.principal) return 'Usuário principal do sistema: não pode ser desativado e fica sempre no perfil Administrador.';
+    if (this.ehEuMesmo(u)) return 'Você não pode desativar o seu próprio usuário nem trocar o seu perfil.';
+    return 'Só usuários com o perfil Administrador podem ativar ou desativar usuários.';
+  }
+
   // ---------- Usuários ----------
 
   protected novoUsuario(): void {
     this.formUsuario.reset({ nome: '', login: '', email: '', perfilId: '', ativo: true, senha: '' });
     this.formUsuario.controls.login.enable();
+    this.formUsuario.controls.perfilId.enable();
     this.formUsuario.controls.senha.setValidators([Validators.required, Validators.minLength(6)]);
     this.formUsuario.controls.senha.updateValueAndValidity();
     this.usuarioEditado.set('novo');
@@ -79,6 +91,9 @@ export class Usuarios implements OnInit {
   protected editarUsuario(u: Usuario): void {
     this.formUsuario.reset({ nome: u.nome, login: u.login, email: u.email ?? '', perfilId: u.perfilId, ativo: u.ativo, senha: '' });
     this.formUsuario.controls.login.disable(); // login não muda depois de criado
+    // O próprio perfil e o do usuário principal não mudam (a API também confere)
+    if (u.principal || this.ehEuMesmo(u)) this.formUsuario.controls.perfilId.disable();
+    else this.formUsuario.controls.perfilId.enable();
     this.formUsuario.controls.senha.setValidators([Validators.minLength(6)]);
     this.formUsuario.controls.senha.updateValueAndValidity();
     this.usuarioEditado.set(u);

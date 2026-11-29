@@ -5,7 +5,7 @@ namespace backend.Mapeadores
 {
     public static class UsuarioMapeador
     {
-        public static UsuarioResponse ParaResponse(this Usuario u) => new()
+        public static UsuarioResponse ParaResponse(this Usuario u, UsuarioPrincipal principal) => new()
         {
             Id = u.Id,
             Nome = u.Nome,
@@ -14,6 +14,7 @@ namespace backend.Mapeadores
             PerfilId = u.PerfilId,
             PerfilNome = u.Perfil?.Nome ?? string.Empty,
             Ativo = u.Ativo,
+            Principal = principal.Eh(u),
             CriadoEm = u.CriadoEm,
         };
 
@@ -33,6 +34,7 @@ namespace backend.Mapeadores
             Login = u.Login,
             Email = u.Email,
             Perfil = u.Perfil?.Nome ?? string.Empty,
+            Administrador = u.PerfilId == Perfil.AdministradorId,
             Menus = u.Perfil?.MenusEfetivos() ?? Array.Empty<string>(),
         };
     }

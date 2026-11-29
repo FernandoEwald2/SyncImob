@@ -15,6 +15,8 @@ export interface Usuario {
   perfilId: string;
   perfilNome: string;
   ativo: boolean;
+  /** Usuário principal (ADMIN_LOGIN): não pode ser desativado nem sair do perfil Administrador. */
+  principal: boolean;
   criadoEm: string;
 }
 
@@ -32,5 +34,7 @@ export interface Sessao {
   login: string;
   email?: string | null;
   perfil: string;
+  /** Tem o perfil Administrador (pode ativar e desativar usuários). */
+  administrador?: boolean;
   menus: ChaveMenu[];
 }

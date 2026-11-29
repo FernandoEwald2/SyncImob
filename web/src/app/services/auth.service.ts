@@ -7,7 +7,7 @@ import { SEM_CARREGANDO } from './loading.interceptor';
 import { ChaveMenu, Sessao } from '../models/usuario';
 
 type LoginPayload = { login: string; senha: string };
-type LoginResponse = { token: string; nome: string; expiraEm: string; perfil: string; menus: ChaveMenu[] };
+type LoginResponse = { token: string; nome: string; expiraEm: string; perfil: string; administrador: boolean; menus: ChaveMenu[] };
 
 /** Rota de cada menu, na ordem do painel (a primeira liberada é a tela inicial do usuário). */
 export const ROTAS_MENU: Record<ChaveMenu, string> = {
@@ -29,6 +29,7 @@ export class AuthService {
   private readonly perfilKey = 'auth_perfil';
   private readonly menusKey = 'auth_menus';
   private readonly loginKey = 'auth_login';
+  private readonly administradorKey = 'auth_administrador';
   /** Validade de cada token, em minutos (o tempo de inatividade permitido). */
   private readonly minutosKey = 'auth_minutos';
 
@@ -38,6 +39,8 @@ export class AuthService {
   /** E-mail do usuário logado (vem de Auth/eu; não fica guardado no navegador). */
   readonly email = signal<string | null>(null);
   readonly menus = signal<ChaveMenu[]>(this.lerMenus());
+  /** Perfil Administrador: só ele ativa e desativa usuários (a API confere de novo). */
+  readonly administrador = signal(localStorage.getItem(this.administradorKey) === 'true');
 
   /** Tela inicial: o primeiro menu liberado (ou Minha conta, se o perfil não tiver nenhum). */
   readonly rotaInicial = computed(() => {
@@ -107,13 +110,14 @@ export class AuthService {
   }
 
   logout(): void {
-    for (const chave of [this.tokenKey, this.nomeKey, this.expiraKey, this.perfilKey, this.menusKey, this.loginKey, this.minutosKey]) {
+    for (const chave of [this.tokenKey, this.nomeKey, this.expiraKey, this.perfilKey, this.menusKey, this.loginKey, this.minutosKey, this.administradorKey]) {
       localStorage.removeItem(chave);
     }
     this.nomeUsuario.set('');
     this.perfil.set('');
     this.login.set('');
     this.email.set(null);
+    this.administrador.set(false);
     this.menus.set([]);
   }
 
@@ -129,7 +133,7 @@ export class AuthService {
     localStorage.setItem(this.tokenKey, r.token);
     localStorage.setItem(this.expiraKey, r.expiraEm);
     localStorage.setItem(this.minutosKey, String(Math.round((new Date(r.expiraEm).getTime() - Date.now()) / 60_000)));
-    this.guardarSessao({ nome: r.nome, login, perfil: r.perfil, menus: r.menus });
+    this.guardarSessao({ nome: r.nome, login, perfil: r.perfil, administrador: r.administrador, menus: r.menus });
   }
 
   private guardarSessao(s: Sessao): void {
@@ -142,6 +146,10 @@ export class AuthService {
     this.login.set(s.login.trim().toLowerCase());
     this.menus.set(s.menus);
     if (s.email !== undefined) this.email.set(s.email);
+    if (s.administrador !== undefined) {
+      localStorage.setItem(this.administradorKey, String(s.administrador));
+      this.administrador.set(s.administrador);
+    }
   }
 
   private lerMenus(): ChaveMenu[] {

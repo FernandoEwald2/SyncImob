@@ -11,17 +11,19 @@ namespace backend.Services
     {
         private readonly IUsuarioRepository _usuarios;
         private readonly IPerfilRepository _perfis;
+        private readonly UsuarioPrincipal _principal;
 
-        public UsuarioService(IUsuarioRepository usuarios, IPerfilRepository perfis)
+        public UsuarioService(IUsuarioRepository usuarios, IPerfilRepository perfis, UsuarioPrincipal principal)
         {
             _usuarios = usuarios;
             _perfis = perfis;
+            _principal = principal;
         }
 
         public async Task<List<UsuarioResponse>> ListarAsync() =>
-            (await _usuarios.ListarAsync()).Select(u => u.ParaResponse()).ToList();
+            (await _usuarios.ListarAsync()).Select(u => u.ParaResponse(_principal)).ToList();
 
-        public async Task<UsuarioResponse?> ObterAsync(Guid id) => (await _usuarios.GetByIdQualquerAsync(id))?.ParaResponse();
+        public async Task<UsuarioResponse?> ObterAsync(Guid id) => (await _usuarios.GetByIdQualquerAsync(id))?.ParaResponse(_principal);
 
         public async Task<UsuarioResponse> CriarAsync(UsuarioCriarRequest request)
         {
@@ -44,7 +46,7 @@ namespace backend.Services
             };
             await _usuarios.AddAsync(usuario);
             usuario.Perfil = perfil;
-            return usuario.ParaResponse();
+            return usuario.ParaResponse(_principal);
         }
 
         public async Task<UsuarioResponse?> AtualizarAsync(Guid id, UsuarioAtualizarRequest request, Guid usuarioLogadoId)
@@ -52,12 +54,9 @@ namespace backend.Services
             var usuario = await _usuarios.GetByIdQualquerAsync(id);
             if (usuario == null) return null;
 
-            if (id == usuarioLogadoId)
-            {
-                // Evita que alguém tire o próprio acesso por engano
-                if (!request.Ativo) throw new RegraNegocioException("Você não pode desativar o seu próprio usuário.");
-                if (request.PerfilId != usuario.PerfilId) throw new RegraNegocioException("Você não pode trocar o seu próprio perfil. Peça a outro usuário com acesso a Usuários.");
-            }
+            var logado = await _usuarios.GetByIdAsync(usuarioLogadoId)
+                ?? throw new RegraNegocioException("Usuário inativo ou removido. Faça login novamente.");
+            ConferirAlteracao(usuario, request, logado, _principal);
 
             var perfil = await _perfis.GetByIdAsync(request.PerfilId)
                 ?? throw new RegraNegocioException("Perfil não encontrado.");
@@ -77,7 +76,34 @@ namespace backend.Services
             }
 
             await _usuarios.UpdateAsync(usuario);
-            return usuario.ParaResponse();
+            return usuario.ParaResponse(_principal);
+        }
+
+        /// <summary>
+        /// Regras de quem pode mudar o quê ao editar um usuário:
+        ///   - ninguém desativa nem troca o próprio perfil (evita trancar a si mesmo do lado de fora);
+        ///   - só quem tem o perfil Administrador ativa ou desativa usuários;
+        ///   - o usuário principal (ADMIN_LOGIN) nunca é desativado e continua sempre no perfil Administrador.
+        /// </summary>
+        public static void ConferirAlteracao(Usuario alvo, UsuarioAtualizarRequest request, Usuario logado, UsuarioPrincipal principal)
+        {
+            var mesmoUsuario = alvo.Id == logado.Id;
+            var mudaSituacao = request.Ativo != alvo.Ativo;
+
+            if (mesmoUsuario)
+            {
+                if (mudaSituacao) throw new RegraNegocioException("Você não pode desativar o seu próprio usuário.");
+                if (request.PerfilId != alvo.PerfilId) throw new RegraNegocioException("Você não pode trocar o seu próprio perfil. Peça a outro usuário com acesso a Usuários.");
+            }
+
+            if (principal.Eh(alvo))
+            {
+                if (!request.Ativo) throw new RegraNegocioException($"O usuário principal ({alvo.Login}) não pode ser desativado.");
+                if (request.PerfilId != Perfil.AdministradorId) throw new RegraNegocioException($"O usuário principal ({alvo.Login}) precisa continuar com o perfil Administrador.");
+            }
+
+            if (mudaSituacao && logado.PerfilId != Perfil.AdministradorId)
+                throw new RegraNegocioException("Só usuários com o perfil Administrador podem ativar ou desativar usuários.");
         }
 
         /// <summary>Normaliza o e-mail (vazio = sem e-mail) e confere que nenhum outro usuário o usa.</summary>

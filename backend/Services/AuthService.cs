@@ -37,7 +37,7 @@ namespace backend.Services
         {
             var (token, expira) = _jwt.Gerar(usuario);
             var sessao = usuario.ParaSessao();
-            return new LoginResponse { Token = token, Nome = usuario.Nome, ExpiraEm = expira, Perfil = sessao.Perfil, Menus = sessao.Menus };
+            return new LoginResponse { Token = token, Nome = usuario.Nome, ExpiraEm = expira, Perfil = sessao.Perfil, Administrador = sessao.Administrador, Menus = sessao.Menus };
         }
 
         public async Task<SessaoResponse?> ObterSessaoAsync(Guid usuarioId) =>

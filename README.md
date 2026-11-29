@@ -183,7 +183,9 @@ Menu **Usuários** (só para perfis com esse acesso, como o **Administrador**):
 
 - **Perfis:** cada perfil libera uma lista de menus (Dashboard, Imóveis, Catálogo WhatsApp, Sincronizações,
   Configurações, Usuários). O perfil Administrador é do sistema, vê tudo e não pode ser alterado.
-- **Usuários:** nome, login, perfil, ativo/inativo e senha. Desativar um usuário corta o acesso na hora.
+- **Usuários:** nome, login, e-mail, perfil, ativo/inativo e senha. Desativar um usuário corta o acesso na hora.
+  Só o perfil Administrador ativa/desativa; ninguém desativa a si mesmo; o usuário principal (`ADMIN_LOGIN`) nunca
+  é desativado nem sai do perfil Administrador (`UsuarioService.ConferirAlteracao`).
 - A API confere o perfil em cada endpoint (atributo `[Menu]`), lendo do banco a cada requisição: esconder o menu
   não é a única proteção, e mudanças de perfil valem sem novo login.
 - A senha vai do navegador para a API em MD5; o banco guarda o BCrypt desse MD5.

@@ -9,6 +9,8 @@ namespace backend.Models.Responses
         public Guid PerfilId { get; set; }
         public string PerfilNome { get; set; } = string.Empty;
         public bool Ativo { get; set; }
+        /// <summary>Usuário principal (ADMIN_LOGIN): não pode ser desativado nem sair do perfil Administrador.</summary>
+        public bool Principal { get; set; }
         public DateTime CriadoEm { get; set; }
     }
 
@@ -36,6 +38,8 @@ namespace backend.Models.Responses
         public string Login { get; set; } = string.Empty;
         public string? Email { get; set; }
         public string Perfil { get; set; } = string.Empty;
+        /// <summary>Tem o perfil Administrador (pode ativar e desativar usuários).</summary>
+        public bool Administrador { get; set; }
         public IReadOnlyList<string> Menus { get; set; } = Array.Empty<string>();
     }
 }
