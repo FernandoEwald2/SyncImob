@@ -11,6 +11,7 @@ export interface Usuario {
   id: string;
   nome: string;
   login: string;
+  email: string | null;
   perfilId: string;
   perfilNome: string;
   ativo: boolean;
@@ -29,6 +30,7 @@ export interface Perfil {
 export interface Sessao {
   nome: string;
   login: string;
+  email?: string | null;
   perfil: string;
   menus: ChaveMenu[];
 }

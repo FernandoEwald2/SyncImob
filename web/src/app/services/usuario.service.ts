@@ -13,12 +13,12 @@ export class UsuarioService {
     return this.api.get<Usuario[]>('Usuario');
   }
 
-  criar(dados: { nome: string; login: string; perfilId: string; senha: string }): Observable<Usuario> {
-    return this.api.post<Usuario>('Usuario', { ...dados, senha: md5(dados.senha) });
+  criar(dados: { nome: string; login: string; email: string; perfilId: string; senha: string }): Observable<Usuario> {
+    return this.api.post<Usuario>('Usuario', { ...dados, email: dados.email.trim() || null, senha: md5(dados.senha) });
   }
 
-  atualizar(id: string, dados: { nome: string; perfilId: string; ativo: boolean; novaSenha: string }): Observable<Usuario> {
-    return this.api.put<Usuario>(`Usuario/${id}`, { ...dados, novaSenha: dados.novaSenha ? md5(dados.novaSenha) : null });
+  atualizar(id: string, dados: { nome: string; email: string; perfilId: string; ativo: boolean; novaSenha: string }): Observable<Usuario> {
+    return this.api.put<Usuario>(`Usuario/${id}`, { ...dados, email: dados.email.trim() || null, novaSenha: dados.novaSenha ? md5(dados.novaSenha) : null });
   }
 
   listarPerfis(): Observable<Perfil[]> {

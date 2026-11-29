@@ -218,3 +218,12 @@
     padding-inline: 1rem;
   }
 }
+
+.aviso-sessao {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+}

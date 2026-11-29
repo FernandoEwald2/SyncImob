@@ -1,12 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { MostrarSenha } from '../../componentes/mostrar-senha/mostrar-senha';
 
 @Component({
   selector: 'app-login',
-  imports: [MostrarSenha, ReactiveFormsModule],
+  imports: [MostrarSenha, ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -23,10 +23,23 @@ export class Login {
 
   protected readonly enviando = signal(false);
   protected readonly erro = signal('');
+  /** Por que voltou ao login (sessão expirada por falta de uso, por exemplo). */
+  protected readonly aviso = signal(this.textoDoMotivo());
 
   constructor() {
     if (this.authService.isAuthenticated()) {
       void this.router.navigateByUrl(this.destino());
+    }
+  }
+
+  private textoDoMotivo(): string {
+    switch (this.route.snapshot.queryParamMap.get('motivo')) {
+      case 'inatividade':
+        return 'Sua sessão expirou depois de alguns minutos sem uso. Entre novamente.';
+      case 'expirada':
+        return 'Sua sessão terminou. Entre novamente.';
+      default:
+        return '';
     }
   }
 

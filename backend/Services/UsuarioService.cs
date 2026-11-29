@@ -31,12 +31,14 @@ namespace backend.Services
 
             var perfil = await _perfis.GetByIdAsync(request.PerfilId)
                 ?? throw new RegraNegocioException("Perfil não encontrado.");
+            var email = await ValidarEmailAsync(request.Email, null);
 
             var usuario = new Usuario
             {
                 Id = Guid.NewGuid(),
                 Nome = request.Nome.Trim(),
                 Login = login,
+                Email = email,
                 PerfilId = perfil.Id,
                 SenhaHash = PasswordHelper.Hash(request.Senha),
             };
@@ -61,14 +63,32 @@ namespace backend.Services
                 ?? throw new RegraNegocioException("Perfil não encontrado.");
 
             usuario.Nome = request.Nome.Trim();
+            usuario.Email = await ValidarEmailAsync(request.Email, usuario.Id);
             usuario.PerfilId = perfil.Id;
             usuario.Perfil = perfil;
             usuario.Ativo = request.Ativo;
             if (!string.IsNullOrWhiteSpace(request.NovaSenha))
+            {
                 usuario.SenhaHash = PasswordHelper.Hash(request.NovaSenha);
+                usuario.TokenRecuperacaoHash = null;
+                usuario.TokenRecuperacaoExpiraEm = null;
+                // Senha redefinida por outra pessoa: as sessões abertas com a senha antiga caem
+                if (id != usuarioLogadoId) usuario.VersaoSessao++;
+            }
 
             await _usuarios.UpdateAsync(usuario);
             return usuario.ParaResponse();
         }
+
+        /// <summary>Normaliza o e-mail (vazio = sem e-mail) e confere que nenhum outro usuário o usa.</summary>
+        internal static async Task<string?> ValidarEmailAsync(IUsuarioRepository usuarios, string? emailInformado, Guid? usuarioId)
+        {
+            var email = EmailHelper.Normalizar(emailInformado);
+            if (email != null && await usuarios.EmailEmUsoAsync(email, usuarioId))
+                throw new RegraNegocioException("Este e-mail já está em uso por outro usuário.");
+            return email;
+        }
+
+        private Task<string?> ValidarEmailAsync(string? email, Guid? usuarioId) => ValidarEmailAsync(_usuarios, email, usuarioId);
     }
 }

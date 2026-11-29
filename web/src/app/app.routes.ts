@@ -7,6 +7,8 @@ import { menuGuard, telaInicialGuard } from './services/menu.guard';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'painel' },
   { path: 'login', component: Login },
+  { path: 'esqueci-senha', loadComponent: () => import('./paginas/esqueci-senha/esqueci-senha').then((m) => m.EsqueciSenha) },
+  { path: 'redefinir-senha', loadComponent: () => import('./paginas/redefinir-senha/redefinir-senha').then((m) => m.RedefinirSenha) },
   {
     path: 'painel',
     component: Painel,

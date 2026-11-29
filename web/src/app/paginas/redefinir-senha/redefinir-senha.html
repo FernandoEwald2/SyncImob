@@ -1,0 +1,49 @@
+<div class="login-bg">
+  <div class="login-card card shadow-lg">
+    <div class="card-body">
+      <img class="login-logo" src="logo.png" alt="SyncImob" />
+      <h1 class="title">Nova senha</h1>
+
+      @if (situacao() === 'verificando') {
+        <p class="subtitle">Conferindo o link...</p>
+      } @else if (situacao() === 'invalido') {
+        <div class="alert alert-danger mt-3" role="alert">{{ mensagem() }}</div>
+        <a class="btn btn-entrar w-100" routerLink="/esqueci-senha">Pedir um novo link</a>
+        <p class="manual"><a routerLink="/login">Voltar para o login</a></p>
+      } @else if (situacao() === 'ok') {
+        <div class="alert alert-success mt-3" role="status">Senha alterada. Entre com a nova senha.</div>
+        <a class="btn btn-entrar w-100" routerLink="/login">Entrar</a>
+      } @else {
+        <p class="subtitle">Olá, {{ nome() }}. Escolha a nova senha do seu acesso ao painel.</p>
+        @if (erro()) {
+          <div class="alert alert-danger" role="alert">{{ erro() }}</div>
+        }
+        <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+          <div class="mb-3">
+            <label for="novaSenha" class="form-label">Nova senha (mín. 6 caracteres)</label>
+            <div class="campo-senha">
+              <input #campoNova id="novaSenha" type="password" class="form-control" formControlName="novaSenha" autocomplete="new-password" />
+              <app-mostrar-senha [campo]="campoNova" />
+            </div>
+            @if (form.controls.novaSenha.touched && form.controls.novaSenha.invalid) {
+              <div class="field-error">A senha precisa ter pelo menos 6 caracteres.</div>
+            }
+          </div>
+          <div class="mb-4">
+            <label for="confirmacao" class="form-label">Repita a nova senha</label>
+            <div class="campo-senha">
+              <input #campoConfirma id="confirmacao" type="password" class="form-control" formControlName="confirmacao" autocomplete="new-password" />
+              <app-mostrar-senha [campo]="campoConfirma" />
+            </div>
+            @if (form.controls.confirmacao.touched && form.hasError('diferentes')) {
+              <div class="field-error">As duas senhas não são iguais.</div>
+            }
+          </div>
+          <button type="submit" class="btn btn-entrar w-100" [disabled]="salvando()">
+            {{ salvando() ? 'Salvando...' : 'Salvar nova senha' }}
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</div>

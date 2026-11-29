@@ -23,6 +23,18 @@ namespace backend.Repositories
         public Task<List<Usuario>> ListarAsync() =>
             _context.Usuarios.AsNoTracking().Include(u => u.Perfil).OrderByDescending(u => u.Ativo).ThenBy(u => u.Nome).ToListAsync();
 
+        public Task<Usuario?> GetByEmailAsync(string email) =>
+            _context.Usuarios.FirstOrDefaultAsync(u => u.Email == email && u.Ativo);
+
+        public Task<bool> EmailEmUsoAsync(string email, Guid? exceto = null) =>
+            _context.Usuarios.AnyAsync(u => u.Email == email && u.Id != exceto);
+
+        public Task<Usuario?> GetByTokenRecuperacaoAsync(byte[] hash) =>
+            _context.Usuarios.FirstOrDefaultAsync(u => u.TokenRecuperacaoHash == hash);
+
+        public Task<int?> ObterVersaoSessaoAsync(Guid id) =>
+            _context.Usuarios.AsNoTracking().Where(u => u.Id == id && u.Ativo).Select(u => (int?)u.VersaoSessao).FirstOrDefaultAsync();
+
         public Task<bool> ExisteAlgumAsync() => _context.Usuarios.AnyAsync();
 
         public async Task AddAsync(Usuario usuario)

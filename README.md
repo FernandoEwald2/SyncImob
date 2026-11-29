@@ -187,7 +187,16 @@ Menu **Usuários** (só para perfis com esse acesso, como o **Administrador**):
 - A API confere o perfil em cada endpoint (atributo `[Menu]`), lendo do banco a cada requisição: esconder o menu
   não é a única proteção, e mudanças de perfil valem sem novo login.
 - A senha vai do navegador para a API em MD5; o banco guarda o BCrypt desse MD5.
-- Esqueceu a senha do admin: `ADMIN_REDEFINIR_SENHA=true` no `.env` (ver docs/DEPLOY.md).
+- **Esqueci minha senha:** cada usuário pode ter um e-mail (único). Na tela de entrada, o link *Esqueci minha senha*
+  envia por SMTP um link de uso único válido por 30 minutos (`/redefinir-senha#token`; o banco guarda só o SHA-256
+  do token, reenvio só depois de 5 min, a resposta não revela se o e-mail existe). Ao redefinir, as sessões abertas
+  caem (`versao_sessao` dentro do token) e o dono recebe um aviso por e-mail. Configuração: `SMTP_*`,
+  `EMAIL_REMETENTE` e `URL_PAINEL` no `.env` (pode ser o mesmo SMTP do Gateway; ver docs/DEPLOY.md).
+- Esqueceu a senha do admin e não tem e-mail: `ADMIN_REDEFINIR_SENHA=true` no `.env` (ver docs/DEPLOY.md).
+- **Sessão por inatividade:** cada token vale `SESSAO_MINUTOS` (padrão 15). Enquanto o usuário mexe no painel
+  (mouse, teclado, toque), o painel troca o token em `POST /api/Auth/renovar`, no máximo uma vez por minuto; parado,
+  ninguém renova e o token vence. No último minuto aparece um aviso com contagem; ao vencer, volta ao login.
+  A própria API recusa o token vencido, então a regra vale mesmo fora do painel.
 
 ### 5. Automação
 
@@ -217,6 +226,11 @@ a automação só envia ao catálogo o que mudou — a leitura é feita pelo fav
 | PUT | `/api/Imovel/{id}/confirmar-novo` | Confirma que não é duplicado |
 | GET/PUT | `/api/Configuracao` | Configurações |
 | GET | `/api/Auth/eu` | Usuário logado, perfil e menus liberados |
+| POST | `/api/Auth/esqueci-senha` | Envia o link de redefinição (resposta sempre igual) |
+| POST | `/api/Auth/verificar-link-senha` | Confere se o link ainda vale |
+| POST | `/api/Auth/redefinir-senha` | Grava a nova senha (MD5) pelo link |
+| PUT | `/api/Auth/meus-dados` | Nome e e-mail do usuário logado |
+| POST | `/api/Auth/renovar` | Novo token para quem continua usando o painel |
 | POST | `/api/Auth/alterar-senha` | Troca a própria senha (MD5) |
 | GET/POST/PUT | `/api/Usuario` | Cadastro de usuários |
 | GET/POST/PUT/DELETE | `/api/Perfil` | Perfis de acesso (`/api/Perfil/menus` lista os menus) |

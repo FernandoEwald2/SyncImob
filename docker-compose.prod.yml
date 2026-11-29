@@ -7,9 +7,14 @@
 # - Nenhuma porta aberta na VPS: o painel não publica porta nenhuma.
 # - O container imoveis-web entra também na rede "gateway" (criada pelo projeto do Gateway), e o Nginx do
 #   Gateway encaminha https://imoveis.localinfo.com.br para http://imoveis-web:80 (ver docs/DEPLOY.md).
+# - Os links do "Esqueci minha senha" apontam para https://imoveis.localinfo.com.br.
 # - Banco e API continuam só na rede interna "imoveis": o Gateway não enxerga nenhum dos dois.
 
 services:
+  backend:
+    environment:
+      URL_PAINEL: ${URL_PAINEL:-https://imoveis.localinfo.com.br}
+
   web:
     ports: !reset []
     networks: [imoveis, gateway]

@@ -413,6 +413,11 @@ namespace backend.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -435,8 +440,25 @@ namespace backend.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("senha_hash");
 
+                    b.Property<DateTime?>("TokenRecuperacaoExpiraEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("token_recuperacao_expira_em");
+
+                    b.Property<byte[]>("TokenRecuperacaoHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_recuperacao_hash");
+
+                    b.Property<int>("VersaoSessao")
+                        .HasColumnType("integer")
+                        .HasColumnName("versao_sessao");
+
                     b.HasKey("Id")
                         .HasName("pk_usuarios");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_usuarios_email")
+                        .HasFilter("email IS NOT NULL");
 
                     b.HasIndex("Login")
                         .IsUnique()
@@ -444,6 +466,10 @@ namespace backend.Migrations
 
                     b.HasIndex("PerfilId")
                         .HasDatabaseName("ix_usuarios_perfil_id");
+
+                    b.HasIndex("TokenRecuperacaoHash")
+                        .HasDatabaseName("ix_usuarios_token_recuperacao_hash")
+                        .HasFilter("token_recuperacao_hash IS NOT NULL");
 
                     b.ToTable("usuarios", (string)null);
                 });

@@ -5,6 +5,7 @@ namespace backend.Models.Responses
         public Guid Id { get; set; }
         public string Nome { get; set; } = string.Empty;
         public string Login { get; set; } = string.Empty;
+        public string? Email { get; set; }
         public Guid PerfilId { get; set; }
         public string PerfilNome { get; set; } = string.Empty;
         public bool Ativo { get; set; }
@@ -33,6 +34,7 @@ namespace backend.Models.Responses
     {
         public string Nome { get; set; } = string.Empty;
         public string Login { get; set; } = string.Empty;
+        public string? Email { get; set; }
         public string Perfil { get; set; } = string.Empty;
         public IReadOnlyList<string> Menus { get; set; } = Array.Empty<string>();
     }

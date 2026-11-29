@@ -15,6 +15,10 @@ namespace backend.Models.Requests
         [Required(ErrorMessage = "Escolha o perfil.")]
         public Guid PerfilId { get; set; }
 
+        /// <summary>Opcional: para onde vai o link de "Esqueci minha senha".</summary>
+        [EmailAddress(ErrorMessage = "E-mail inválido."), MaxLength(255)]
+        public string? Email { get; set; }
+
         /// <summary>Senha inicial em MD5. O mínimo de 6 caracteres é conferido no painel.</summary>
         [Required(ErrorMessage = "Informe a senha inicial."), RegularExpression(SenhaMd5.Padrao, ErrorMessage = SenhaMd5.Mensagem)]
         public string Senha { get; set; } = string.Empty;
@@ -29,6 +33,10 @@ namespace backend.Models.Requests
         public Guid PerfilId { get; set; }
 
         public bool Ativo { get; set; } = true;
+
+        /// <summary>Opcional: para onde vai o link de "Esqueci minha senha".</summary>
+        [EmailAddress(ErrorMessage = "E-mail inválido."), MaxLength(255)]
+        public string? Email { get; set; }
 
         /// <summary>Nova senha em MD5. Vazio = mantém a atual.</summary>
         [RegularExpression(SenhaMd5.Padrao, ErrorMessage = SenhaMd5.Mensagem)]

@@ -5,6 +5,9 @@
       <h1 class="title">Entrar</h1>
       <p class="subtitle">Painel de sincronização dos imóveis do Canal Pro (OLX, ZAP, Viva Real) com o catálogo do WhatsApp Business.</p>
 
+      @if (aviso() && !erro()) {
+        <div class="alert alert-info" role="status">{{ aviso() }}</div>
+      }
       @if (erro()) {
         <div class="alert alert-danger" role="alert">{{ erro() }}</div>
       }
@@ -18,7 +21,10 @@
           }
         </div>
         <div class="mb-4">
-          <label for="senha" class="form-label">Senha</label>
+          <div class="d-flex justify-content-between align-items-baseline">
+            <label for="senha" class="form-label">Senha</label>
+            <a class="link-esqueci" routerLink="/esqueci-senha">Esqueci minha senha</a>
+          </div>
           <div class="campo-senha">
             <input #campoSenha id="senha" type="password" class="form-control" formControlName="senha" autocomplete="current-password" />
             <app-mostrar-senha [campo]="campoSenha" />

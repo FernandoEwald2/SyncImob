@@ -55,6 +55,13 @@
       </div>
     </header>
 
+    @if (segundosParaSair() !== null) {
+      <div class="aviso-sessao alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0" role="alert" aria-live="assertive">
+        <span><strong>Sua sessão vai expirar em {{ segundosParaSair() }} s</strong> por falta de uso. Mexa no painel ou clique no botão para continuar.</span>
+        <button type="button" class="btn btn-warning btn-sm" (click)="continuarConectado()">Continuar conectado</button>
+      </div>
+    }
+
     <main class="workspace-conteudo">
       <router-outlet />
     </main>

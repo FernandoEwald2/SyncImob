@@ -1,7 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
 import { md5 } from './md5';
+import { SEM_CARREGANDO } from './loading.interceptor';
 import { ChaveMenu, Sessao } from '../models/usuario';
 
 type LoginPayload = { login: string; senha: string };
@@ -20,16 +22,21 @@ export const ROTAS_MENU: Record<ChaveMenu, string> = {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
+  private readonly http = inject(HttpClient);
   private readonly tokenKey = 'auth_token';
   private readonly nomeKey = 'auth_nome';
   private readonly expiraKey = 'auth_expira';
   private readonly perfilKey = 'auth_perfil';
   private readonly menusKey = 'auth_menus';
   private readonly loginKey = 'auth_login';
+  /** Validade de cada token, em minutos (o tempo de inatividade permitido). */
+  private readonly minutosKey = 'auth_minutos';
 
   readonly nomeUsuario = signal(localStorage.getItem(this.nomeKey) ?? '');
   readonly perfil = signal(localStorage.getItem(this.perfilKey) ?? '');
   readonly login = signal(localStorage.getItem(this.loginKey) ?? '');
+  /** E-mail do usuário logado (vem de Auth/eu; não fica guardado no navegador). */
+  readonly email = signal<string | null>(null);
   readonly menus = signal<ChaveMenu[]>(this.lerMenus());
 
   /** Tela inicial: o primeiro menu liberado (ou Minha conta, se o perfil não tiver nenhum). */
@@ -41,12 +48,31 @@ export class AuthService {
   entrar(payload: LoginPayload): Observable<LoginResponse> {
     // A senha sai do navegador em MD5: não aparece digitada nas ferramentas do navegador nem em logs.
     return this.api.post<LoginResponse>('Auth/login', { login: payload.login, senha: md5(payload.senha) }).pipe(
-      tap((r) => {
-        localStorage.setItem(this.tokenKey, r.token);
-        localStorage.setItem(this.expiraKey, r.expiraEm);
-        this.guardarSessao({ nome: r.nome, login: payload.login, perfil: r.perfil, menus: r.menus });
-      })
+      tap((r) => this.guardarToken(r, payload.login))
     );
+  }
+
+  /**
+   * Troca o token por um novo enquanto o usuário está mexendo no painel. Sem uso, ninguém renova,
+   * o token vence (15 min por padrão) e a API passa a recusar: a sessão termina.
+   */
+  renovar(): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>('/api/Auth/renovar', {}, { context: new HttpContext().set(SEM_CARREGANDO, true) })
+      .pipe(tap((r) => this.guardarToken(r, this.login())));
+  }
+
+  /** Milissegundos até a sessão expirar (0 se já expirou). */
+  restanteMs(): number {
+    const expira = localStorage.getItem(this.expiraKey);
+    if (!this.getToken() || !expira) return 0;
+    return Math.max(0, new Date(expira).getTime() - Date.now());
+  }
+
+  /** Validade total de um token novo, em milissegundos. */
+  validadeMs(): number {
+    const minutos = Number(localStorage.getItem(this.minutosKey));
+    return (Number.isFinite(minutos) && minutos > 0 ? minutos : 15) * 60_000;
   }
 
   /** Relê perfil e menus na API: uma mudança de perfil vale sem precisar sair e entrar de novo. */
@@ -58,17 +84,36 @@ export class AuthService {
     return menus.some((m) => this.menus().includes(m));
   }
 
+  /** Minha conta: nome e e-mail do próprio usuário. */
+  atualizarMeusDados(nome: string, email: string): Observable<Sessao> {
+    return this.api.put<Sessao>('Auth/meus-dados', { nome, email: email.trim() || null }).pipe(tap((s) => this.guardarSessao(s)));
+  }
+
+  /** "Esqueci minha senha": a API responde igual exista o e-mail ou não. */
+  esqueciSenha(email: string): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>('Auth/esqueci-senha', { email });
+  }
+
+  verificarLinkSenha(token: string): Observable<{ nome: string }> {
+    return this.api.post<{ nome: string }>('Auth/verificar-link-senha', { token });
+  }
+
+  redefinirSenha(token: string, novaSenha: string): Observable<void> {
+    return this.api.post<void>('Auth/redefinir-senha', { token, novaSenha: md5(novaSenha) });
+  }
+
   alterarSenha(senhaAtual: string, novaSenha: string): Observable<void> {
     return this.api.post<void>('Auth/alterar-senha', { senhaAtual: md5(senhaAtual), novaSenha: md5(novaSenha) });
   }
 
   logout(): void {
-    for (const chave of [this.tokenKey, this.nomeKey, this.expiraKey, this.perfilKey, this.menusKey, this.loginKey]) {
+    for (const chave of [this.tokenKey, this.nomeKey, this.expiraKey, this.perfilKey, this.menusKey, this.loginKey, this.minutosKey]) {
       localStorage.removeItem(chave);
     }
     this.nomeUsuario.set('');
     this.perfil.set('');
     this.login.set('');
+    this.email.set(null);
     this.menus.set([]);
   }
 
@@ -77,9 +122,14 @@ export class AuthService {
   }
 
   isAuthenticated(): boolean {
-    const expira = localStorage.getItem(this.expiraKey);
-    if (!this.getToken() || !expira) return false;
-    return new Date(expira).getTime() > Date.now();
+    return this.restanteMs() > 0;
+  }
+
+  private guardarToken(r: LoginResponse, login: string): void {
+    localStorage.setItem(this.tokenKey, r.token);
+    localStorage.setItem(this.expiraKey, r.expiraEm);
+    localStorage.setItem(this.minutosKey, String(Math.round((new Date(r.expiraEm).getTime() - Date.now()) / 60_000)));
+    this.guardarSessao({ nome: r.nome, login, perfil: r.perfil, menus: r.menus });
   }
 
   private guardarSessao(s: Sessao): void {
@@ -91,6 +141,7 @@ export class AuthService {
     this.perfil.set(s.perfil);
     this.login.set(s.login.trim().toLowerCase());
     this.menus.set(s.menus);
+    if (s.email !== undefined) this.email.set(s.email);
   }
 
   private lerMenus(): ChaveMenu[] {

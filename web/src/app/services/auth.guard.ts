@@ -10,7 +10,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
     return true;
   }
 
+  // Tinha token e ele venceu: avisa no login que a sessão expirou
+  const expirou = authService.getToken() !== null;
   authService.logout();
   // Volta para a mesma tela depois do login (ex.: importação vinda do navegador)
-  return router.createUrlTree(['/login'], { queryParams: { voltarPara: state.url } });
+  return router.createUrlTree(['/login'], { queryParams: { voltarPara: state.url, ...(expirou ? { motivo: 'inatividade' } : {}) } });
 };

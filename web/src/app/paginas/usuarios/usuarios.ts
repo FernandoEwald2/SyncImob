@@ -35,6 +35,7 @@ export class Usuarios implements OnInit {
   protected readonly formUsuario = this.fb.nonNullable.group({
     nome: ['', [Validators.required, Validators.maxLength(150)]],
     login: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._-]{3,50}$/)]],
+    email: ['', [Validators.email, Validators.maxLength(255)]],
     perfilId: ['', Validators.required],
     ativo: [true],
     senha: ['', [Validators.minLength(6)]],
@@ -68,7 +69,7 @@ export class Usuarios implements OnInit {
   // ---------- Usuários ----------
 
   protected novoUsuario(): void {
-    this.formUsuario.reset({ nome: '', login: '', perfilId: '', ativo: true, senha: '' });
+    this.formUsuario.reset({ nome: '', login: '', email: '', perfilId: '', ativo: true, senha: '' });
     this.formUsuario.controls.login.enable();
     this.formUsuario.controls.senha.setValidators([Validators.required, Validators.minLength(6)]);
     this.formUsuario.controls.senha.updateValueAndValidity();
@@ -76,7 +77,7 @@ export class Usuarios implements OnInit {
   }
 
   protected editarUsuario(u: Usuario): void {
-    this.formUsuario.reset({ nome: u.nome, login: u.login, perfilId: u.perfilId, ativo: u.ativo, senha: '' });
+    this.formUsuario.reset({ nome: u.nome, login: u.login, email: u.email ?? '', perfilId: u.perfilId, ativo: u.ativo, senha: '' });
     this.formUsuario.controls.login.disable(); // login não muda depois de criado
     this.formUsuario.controls.senha.setValidators([Validators.minLength(6)]);
     this.formUsuario.controls.senha.updateValueAndValidity();
@@ -92,8 +93,8 @@ export class Usuarios implements OnInit {
     const v = this.formUsuario.getRawValue();
     const pedido =
       editado === 'novo'
-        ? this.service.criar({ nome: v.nome, login: v.login, perfilId: v.perfilId, senha: v.senha })
-        : this.service.atualizar(editado!.id, { nome: v.nome, perfilId: v.perfilId, ativo: v.ativo, novaSenha: v.senha });
+        ? this.service.criar({ nome: v.nome, login: v.login, email: v.email, perfilId: v.perfilId, senha: v.senha })
+        : this.service.atualizar(editado!.id, { nome: v.nome, email: v.email, perfilId: v.perfilId, ativo: v.ativo, novaSenha: v.senha });
 
     this.salvando.set(true);
     pedido.subscribe({

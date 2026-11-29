@@ -1,6 +1,7 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { SessaoInativaService } from '../../services/sessao-inativa.service';
 import { ChaveMenu } from '../../models/usuario';
 
 type MenuItem = { chave: ChaveMenu; label: string; rota: string; icone: string };
@@ -11,9 +12,13 @@ type MenuItem = { chave: ChaveMenu; label: string; rota: string; icone: string }
   templateUrl: './painel.html',
   styleUrl: './painel.scss',
 })
-export class Painel implements OnInit {
+export class Painel implements OnInit, OnDestroy {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly sessao = inject(SessaoInativaService);
+
+  /** Contagem regressiva do aviso de sessão prestes a expirar (null = sem aviso). */
+  protected readonly segundosParaSair = this.sessao.segundosRestantes;
 
   protected readonly recolhido = signal(false);
   protected readonly nomeUsuario = this.authService.nomeUsuario;
@@ -51,6 +56,15 @@ export class Painel implements OnInit {
   ngOnInit(): void {
     // Perfil pode ter mudado desde o login: relê os menus (erro 401 já leva ao login pelo interceptor)
     this.authService.atualizarSessao().subscribe({ error: () => undefined });
+    this.sessao.iniciar();
+  }
+
+  ngOnDestroy(): void {
+    this.sessao.parar();
+  }
+
+  protected continuarConectado(): void {
+    this.sessao.continuar();
   }
 
   protected alternarMenu(): void {
@@ -58,6 +72,7 @@ export class Painel implements OnInit {
   }
 
   protected sair(): void {
+    this.sessao.parar();
     this.authService.logout();
     void this.router.navigate(['/login']);
   }

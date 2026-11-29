@@ -128,6 +128,27 @@
     <li>No primeiro acesso, troque a senha: clique no <b>seu nome</b>, no alto da tela, para abrir <span class="menu">Minha conta</span>, e use o quadro <b>Alterar minha senha</b>.</li>
   </ol>
   <figure><img src="img/01-login.jpg"><figcaption>Tela de entrada. O link “Baixar o manual de uso (PDF)” traz este manual.</figcaption></figure>
+  <div class="info"><b>A sessão expira depois de 15 minutos sem uso.</b>Enquanto você estiver mexendo no painel, continua conectado.
+    Depois de 14 minutos parado, aparece no alto um aviso amarelo contando o último minuto: mexa no painel ou clique em
+    <span class="botao">Continuar conectado</span>. Se não fizer nada, o painel volta à tela de entrada e você só precisa entrar de novo.
+    Isso protege o painel se o computador ficar aberto sem ninguém por perto.</div>
+
+  <h3>Esqueci minha senha</h3>
+  <p>Se o seu usuário tiver um <b>e-mail cadastrado</b>, você mesmo cria uma senha nova:</p>
+  <ol class="passos">
+    <li>Na tela de entrada, clique em <b>Esqueci minha senha</b>, ao lado do campo Senha.</li>
+    <li>Digite o e-mail cadastrado no seu usuário e clique em <span class="botao">Enviar link</span>.</li>
+    <li>Abra o e-mail “Redefinição de senha do SyncImob” (confira também a caixa de spam). Ele lembra qual é o seu usuário e traz um link.</li>
+    <li>Clique no link, digite a nova senha duas vezes e clique em <span class="botao">Salvar nova senha</span>. Depois, entre normalmente.</li>
+  </ol>
+  <figure><img src="img/20-esqueci-senha.jpg"><figcaption>Pedido do link: informe o e-mail cadastrado no seu usuário.</figcaption></figure>
+  <figure><img src="img/22-nova-senha.jpg"><figcaption>O link do e-mail abre esta tela para escolher a nova senha.</figcaption></figure>
+  <div class="atencao"><b>Cuidados com o link</b>O link vale por <b>30 minutos</b> e só funciona uma vez. Pedir de novo
+    só gera outro link depois de 5 minutos. Ao trocar a senha, quem estiver conectado com a senha antiga é desconectado,
+    e você recebe um e-mail avisando da troca. Se receber esse aviso sem ter pedido, avise o administrador na hora.</div>
+  <p>A tela sempre mostra a mesma mensagem, esteja o e-mail cadastrado ou não: assim ninguém descobre por ali quais e-mails
+  têm acesso ao painel. Se o e-mail não chegar, confira se é o mesmo do seu usuário (em <span class="menu">Minha conta</span>)
+  ou peça a quem administra os usuários para definir uma senha nova.</p>
 
   <h3>Conhecendo o painel</h3>
   <p>Depois de entrar, o menu da esquerda leva a todas as telas:</p>
@@ -336,19 +357,22 @@
   <h3>10.2 Cadastrando um usuário</h3>
   <ol class="passos">
     <li>Na aba <b>Usuários</b>, clique em <span class="botao">+ Novo usuário</span>.</li>
-    <li>Preencha o <b>nome</b>, o <b>login</b> (usado para entrar; não muda depois), escolha o <b>perfil</b> e defina uma <b>senha inicial</b> de pelo menos 6 caracteres.</li>
+    <li>Preencha o <b>nome</b>, o <b>login</b> (usado para entrar; não muda depois) e o <b>e-mail</b>, escolha o <b>perfil</b> e defina uma <b>senha inicial</b> de pelo menos 6 caracteres.</li>
     <li>Clique em <span class="botao">Salvar</span> e passe o login e a senha inicial para a pessoa. Ela troca a senha em <span class="menu">Minha conta</span> no primeiro acesso.</li>
   </ol>
   <figure><img src="img/17-novo-usuario.jpg"><figcaption>Cadastro de usuário. O olho no campo de senha mostra o que foi digitado.</figcaption></figure>
-  <p>Para alterar um usuário, clique em <b>Editar</b>. Ali você pode trocar o nome e o perfil, <b>desativar</b> o usuário
+  <p>O <b>e-mail</b> é opcional, mas é para ele que vai o link de <b>Esqueci minha senha</b>: sem e-mail, a pessoa não
+  consegue recuperar a senha sozinha. Cada e-mail só pode estar em um usuário.</p>
+  <p>Para alterar um usuário, clique em <b>Editar</b>. Ali você pode trocar o nome, o e-mail e o perfil, <b>desativar</b> o usuário
   (ele deixa de conseguir entrar na hora) ou definir uma <b>nova senha</b> para quem esqueceu a sua.</p>
   <div class="atencao"><b>Para ninguém ficar trancado do lado de fora</b>Você não pode desativar o seu próprio usuário,
   nem trocar o seu próprio perfil, nem tirar o menu Usuários do perfil que você usa.</div>
 
   <h3>10.3 Minha conta</h3>
   <p>Todo usuário, de qualquer perfil, abre <span class="menu">Minha conta</span> clicando no próprio nome, no alto da tela.
-  Lá estão os seus dados e o quadro <b>Alterar minha senha</b>: informe a senha atual e digite a nova duas vezes.</p>
-  <figure><img src="img/19-minha-conta.jpg"><figcaption>Minha conta: dados do usuário e troca de senha.</figcaption></figure>
+  No quadro <b>Meus dados</b> você corrige o seu nome e o seu <b>e-mail</b> (o do “Esqueci minha senha”) e clica em
+  <span class="botao">Salvar meus dados</span>. No quadro <b>Alterar minha senha</b>, informe a senha atual e digite a nova duas vezes.</p>
+  <figure><img src="img/19-minha-conta.jpg"><figcaption>Minha conta: nome, e-mail e troca de senha.</figcaption></figure>
   <div class="info"><b>Senha protegida</b>A senha sai do navegador já embaralhada (MD5) e é guardada no servidor de forma
   que não dá para ser lida de volta. Nem o administrador vê a senha de ninguém: se alguém esquecer, ele define uma nova.</div>
 </section>
@@ -391,7 +415,10 @@
     <tr><td>Imóvel com erro “Pode já estar no catálogo como …”.</td><td>É a proteção contra duplicados. Vá em <b>Catálogo WhatsApp → Conferir agora</b> e vincule, ou clique em <b>É outro imóvel</b>.</td></tr>
     <tr><td>“Salvar e testar conexão” deu erro.</td><td>Confira o ID do catálogo e se o token tem a permissão <b>catalog_management</b> e acesso ao catálogo. Gere um token novo se for preciso.</td></tr>
     <tr><td>A Meta recusou um produto.</td><td>Leia o motivo no detalhe do imóvel. Os mais comuns são foto inválida ou texto que fere as políticas de comércio da Meta. Ajuste e envie de novo.</td></tr>
-    <tr><td>Esqueci a senha do painel.</td><td>Peça a quem tem acesso a <b>Usuários</b>: em Editar, ele define uma nova senha para você. Se for o único administrador, o responsável técnico redefine pelo servidor.</td></tr>
+    <tr><td>Esqueci a senha do painel.</td><td>Clique em <b>Esqueci minha senha</b> na tela de entrada e siga o link enviado ao seu e-mail (capítulo 3). Sem e-mail cadastrado, peça a quem tem acesso a <b>Usuários</b>: em Editar, ele define uma nova senha para você. Se for o único administrador e não tiver e-mail, o responsável técnico redefine pelo servidor.</td></tr>
+    <tr><td>O e-mail de “Esqueci minha senha” não chegou.</td><td>Espere alguns minutos e confira a caixa de spam. Confira se o e-mail digitado é o mesmo do seu usuário. Um novo pedido só gera outro link depois de 5 minutos.</td></tr>
+    <tr><td>O link diz “Link inválido ou expirado”.</td><td>O link vale 30 minutos e só uma vez, e um pedido novo cancela o anterior. Peça outro em <b>Esqueci minha senha</b> e use o e-mail mais recente.</td></tr>
+    <tr><td>O painel voltou sozinho para a tela de entrada.</td><td>A sessão expirou porque o painel ficou 15 minutos sem uso. Entre de novo com seu usuário e senha. Envios ao catálogo que já estavam em andamento continuam no servidor e aparecem em <span class="menu">Sincronizações</span>.</td></tr>
     <tr><td>Um menu sumiu ou aparece “Seu perfil não tem acesso a esta área”.</td><td>O seu perfil não libera essa área. Peça a quem administra os usuários para ajustar o perfil.</td></tr>
   </table>
   <div class="info"><b>Precisa de ajuda?</b>Entre em contato com o administrador do sistema e informe o horário do problema e o que aparece em <span class="menu">Sincronizações</span>.</div>

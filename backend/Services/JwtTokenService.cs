@@ -10,18 +10,32 @@ namespace backend.Services
     {
         public const string JwtIssuer = "syncimob";
         public const string JwtAudience = "syncimob-painel";
-        private static readonly TimeSpan Validade = TimeSpan.FromHours(12);
+        public const string ClaimVersaoSessao = "sv";
+        /// <summary>Minutos sem uso até a sessão expirar, quando SESSAO_MINUTOS não é informada.</summary>
+        public const int MinutosPadrao = 15;
 
         private readonly string _secret;
+        private readonly TimeSpan _validade;
 
         public JwtTokenService(IConfiguration configuration)
         {
             _secret = ObterSecret(configuration);
+            _validade = TimeSpan.FromMinutes(ObterMinutosSessao(configuration));
+        }
+
+        /// <summary>
+        /// O token vale só pelo tempo de inatividade permitido (SESSAO_MINUTOS, padrão 15). Enquanto o usuário
+        /// mexe no painel, ele é renovado em Auth/renovar; parado, expira e a API passa a recusar.
+        /// </summary>
+        public static int ObterMinutosSessao(IConfiguration configuration)
+        {
+            var minutos = configuration.GetValue<int?>("SESSAO_MINUTOS") ?? MinutosPadrao;
+            return Math.Clamp(minutos, 5, 720);
         }
 
         public (string Token, DateTime ExpiraEm) Gerar(Usuario usuario)
         {
-            var expira = DateTime.UtcNow.Add(Validade);
+            var expira = DateTime.UtcNow.Add(_validade);
             var credenciais = new SigningCredentials(
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret)), SecurityAlgorithms.HmacSha256);
 
@@ -33,6 +47,8 @@ namespace backend.Services
                     new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                     new Claim(ClaimTypes.Name, usuario.Nome),
                     new Claim("login", usuario.Login),
+                    // Redefinir a senha sobe a versão no banco e invalida este token (ver Program.cs, OnTokenValidated)
+                    new Claim(ClaimVersaoSessao, usuario.VersaoSessao.ToString()),
                 },
                 expires: expira,
                 signingCredentials: credenciais);

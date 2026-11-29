@@ -82,7 +82,23 @@ docker compose up -d --build
 
 Só os containers que mudaram são recriados. O banco fica no volume e não é apagado.
 
-## 5. Backup diário do banco
+## 5. E-mail do "Esqueci minha senha"
+
+O painel envia o link de redefinição de senha por SMTP. O mais simples é usar o mesmo SMTP do Gateway:
+copie as linhas abaixo do `.env` do Gateway para o `/opt/imoveis/.env`:
+
+```bash
+grep -E "^(SMTP_HOST|SMTP_PORTA|SMTP_USUARIO|SMTP_SENHA|EMAIL_REMETENTE)=" /opt/gateway/.env >> /opt/imoveis/.env
+cd /opt/imoveis && docker compose up -d
+```
+
+(Ajuste `/opt/gateway` se o Gateway estiver em outra pasta.) Os links apontam para `https://imoveis.localinfo.com.br`
+(`URL_PAINEL`, já definido no `docker-compose.prod.yml`). Com o relay do Google Workspace autorizado pelo IP da VPS,
+não precisa de usuário nem senha. Sem `SMTP_HOST`, o envio fica desligado e o log da API mostra um aviso.
+
+Depois, cada usuário cadastra o próprio e-mail em **Minha conta** (ou o administrador, em **Usuários → Editar**).
+
+## 6. Backup diário do banco
 
 ```bash
 chmod +x docker/vps/backup.sh
@@ -100,7 +116,8 @@ serve para esta aplicação.
 |---|---|
 | Ver logs | `docker logs imoveis-api` (ou `imoveis-web`, `imoveis-postgres`). Já rotacionados: 3 × 10 MB. |
 | Reiniciar | `docker compose restart` |
-| Esqueci a senha do painel | No `.env`: `ADMIN_SENHA=senha-nova` e `ADMIN_REDEFINIR_SENHA=true`. Rode `docker compose up -d`, entre no painel com a senha nova e volte `ADMIN_REDEFINIR_SENHA=false` (enquanto for true, cada reinício troca a senha de novo). |
+| E-mail não chega | `docker logs imoveis-api 2>&1 | grep -i e-mail`: aparece "Envio de e-mail desligado" (falta `SMTP_HOST`/`EMAIL_REMETENTE`) ou "Falha ao enviar" (servidor SMTP recusou; confira o relay e o remetente). |
+| Esqueci a senha do painel | Com e-mail cadastrado no usuário: **Esqueci minha senha** na tela de entrada. Sem e-mail (ou sem SMTP), no `.env`: `ADMIN_SENHA=senha-nova` e `ADMIN_REDEFINIR_SENHA=true`. Rode `docker compose up -d`, entre no painel com a senha nova e volte `ADMIN_REDEFINIR_SENHA=false` (enquanto for true, cada reinício troca a senha de novo). |
 | Parar sem apagar nada | `docker compose down` (o volume do banco continua) |
 | Swagger (só para testes) | `SWAGGER_ENABLED=true` no `.env`, `docker compose up -d`, abra `/swagger`. Volte para `false` depois. |
 | Abrir o banco | `docker exec -it imoveis-postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'` |

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using backend;
@@ -32,6 +33,9 @@ builder.Services.AddScoped<ISincronizacaoLogRepository, SincronizacaoLogReposito
 builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddSingleton<SincronizacaoLock>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IRecuperacaoSenhaService, RecuperacaoSenhaService>();
+builder.Services.AddSingleton(EmailSettings.Ler(builder.Configuration));
+builder.Services.AddSingleton<IEnvioEmail, EnvioEmailSmtp>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IPerfilService, PerfilService>();
 builder.Services.AddScoped<IImovelService, ImovelService>();
@@ -71,7 +75,27 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = JwtTokenService.JwtIssuer,
             ValidAudience = JwtTokenService.JwtAudience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
+            // O padrão aceita o token 5 min depois de vencido; com sessão de 15 min isso pesa demais
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+        // Token válido na assinatura, mas o usuário foi desativado ou teve a senha redefinida depois de emitido: recusa.
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var principal = context.Principal!;
+                if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+                {
+                    context.Fail("Token sem usuário.");
+                    return;
+                }
+
+                _ = int.TryParse(principal.FindFirstValue(JwtTokenService.ClaimVersaoSessao), out var versaoDoToken);
+                var repositorio = context.HttpContext.RequestServices.GetRequiredService<IUsuarioRepository>();
+                if (await repositorio.ObterVersaoSessaoAsync(usuarioId) != versaoDoToken)
+                    context.Fail("Sessão encerrada.");
+            }
         };
     });
 builder.Services.AddAuthorization();

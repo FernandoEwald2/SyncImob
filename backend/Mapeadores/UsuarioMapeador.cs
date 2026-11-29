@@ -10,6 +10,7 @@ namespace backend.Mapeadores
             Id = u.Id,
             Nome = u.Nome,
             Login = u.Login,
+            Email = u.Email,
             PerfilId = u.PerfilId,
             PerfilNome = u.Perfil?.Nome ?? string.Empty,
             Ativo = u.Ativo,
@@ -30,6 +31,7 @@ namespace backend.Mapeadores
         {
             Nome = u.Nome,
             Login = u.Login,
+            Email = u.Email,
             Perfil = u.Perfil?.Nome ?? string.Empty,
             Menus = u.Perfil?.MenusEfetivos() ?? Array.Empty<string>(),
         };

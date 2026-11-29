@@ -45,6 +45,14 @@
           }
         </div>
         <div class="col-md-6">
+          <label class="form-label" for="email">E-mail</label>
+          <input id="email" type="email" class="form-control" formControlName="email" autocomplete="off" placeholder="nome@exemplo.com.br" />
+          <div class="form-text">Para onde vai o link de “Esqueci minha senha”. Opcional, mas sem ele a pessoa não recupera a senha sozinha.</div>
+          @if (formUsuario.controls.email.touched && formUsuario.controls.email.invalid) {
+            <div class="text-danger small mt-1">E-mail inválido.</div>
+          }
+        </div>
+        <div class="col-md-6">
           <label class="form-label" for="perfil">Perfil</label>
           <select id="perfil" class="form-select" formControlName="perfilId">
             <option value="" disabled>Escolha…</option>
@@ -89,6 +97,7 @@
           <tr>
             <th>Nome</th>
             <th>Login</th>
+            <th>E-mail</th>
             <th>Perfil</th>
             <th>Situação</th>
             <th>Desde</th>
@@ -105,6 +114,13 @@
                 }
               </td>
               <td><code>{{ u.login }}</code></td>
+              <td>
+                @if (u.email) {
+                  {{ u.email }}
+                } @else {
+                  <span class="text-secondary small">sem e-mail</span>
+                }
+              </td>
               <td>{{ u.perfilNome }}</td>
               <td>
                 @if (u.ativo) {
@@ -117,7 +133,7 @@
               <td class="text-end"><button class="btn btn-sm btn-outline-secondary" (click)="editarUsuario(u)">Editar</button></td>
             </tr>
           } @empty {
-            <tr><td colspan="6" class="text-center text-secondary py-4">Nenhum usuário.</td></tr>
+            <tr><td colspan="7" class="text-center text-secondary py-4">Nenhum usuário.</td></tr>
           }
         </tbody>
       </table>

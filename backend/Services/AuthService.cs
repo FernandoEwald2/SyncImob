@@ -24,6 +24,17 @@ namespace backend.Services
             if (usuario == null || !PasswordHelper.Verificar(request.Senha, usuario.SenhaHash))
                 return null;
 
+            return GerarResposta(usuario);
+        }
+
+        public async Task<LoginResponse?> RenovarAsync(Guid usuarioId)
+        {
+            var usuario = await _repository.GetByIdAsync(usuarioId);
+            return usuario == null ? null : GerarResposta(usuario);
+        }
+
+        private LoginResponse GerarResposta(Usuario usuario)
+        {
             var (token, expira) = _jwt.Gerar(usuario);
             var sessao = usuario.ParaSessao();
             return new LoginResponse { Token = token, Nome = usuario.Nome, ExpiraEm = expira, Perfil = sessao.Perfil, Menus = sessao.Menus };
@@ -31,6 +42,17 @@ namespace backend.Services
 
         public async Task<SessaoResponse?> ObterSessaoAsync(Guid usuarioId) =>
             (await _repository.GetByIdAsync(usuarioId))?.ParaSessao();
+
+        public async Task<SessaoResponse> AtualizarMeusDadosAsync(Guid usuarioId, MeusDadosRequest request)
+        {
+            var usuario = await _repository.GetByIdAsync(usuarioId)
+                ?? throw new RegraNegocioException("Usuário não encontrado.");
+
+            usuario.Nome = request.Nome.Trim();
+            usuario.Email = await UsuarioService.ValidarEmailAsync(_repository, request.Email, usuario.Id);
+            await _repository.UpdateAsync(usuario);
+            return usuario.ParaSessao();
+        }
 
         public async Task AlterarSenhaAsync(Guid usuarioId, AlterarSenhaRequest request)
         {

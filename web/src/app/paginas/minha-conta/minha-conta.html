@@ -5,16 +5,26 @@
 
 <div class="row g-3">
   <div class="col-lg-5">
-    <div class="card-painel p-3 h-100">
+    <form class="card-painel p-3 h-100" [formGroup]="formDados" (ngSubmit)="salvarDados()" novalidate>
       <h2 class="h6 fw-bold">Meus dados</h2>
-      <dl class="row mb-0">
-        <dt class="col-4">Nome</dt>
-        <dd class="col-8">{{ nome() }}</dd>
-        <dt class="col-4">Perfil</dt>
-        <dd class="col-8">{{ perfil() }}</dd>
-      </dl>
-      <p class="small text-secondary mb-0 mt-2">Nome e perfil são alterados por quem tem acesso ao menu Usuários.</p>
-    </div>
+      <p class="small text-secondary mb-2">Usuário <code>{{ login() }}</code> · perfil <b>{{ perfil() }}</b></p>
+      <div class="mb-2">
+        <label class="form-label" for="meuNome">Nome</label>
+        <input id="meuNome" class="form-control" formControlName="nome" autocomplete="name" />
+        @if (formDados.controls.nome.touched && formDados.controls.nome.invalid) {
+          <div class="text-danger small mt-1">Informe o nome.</div>
+        }
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="meuEmail">E-mail</label>
+        <input id="meuEmail" type="email" class="form-control" formControlName="email" autocomplete="email" placeholder="nome@exemplo.com.br" />
+        <div class="form-text">Usado no “Esqueci minha senha” da tela de entrada.</div>
+        @if (formDados.controls.email.touched && formDados.controls.email.invalid) {
+          <div class="text-danger small mt-1">E-mail inválido.</div>
+        }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="salvandoDados()">Salvar meus dados</button>
+    </form>
   </div>
 
   <div class="col-lg-7">
