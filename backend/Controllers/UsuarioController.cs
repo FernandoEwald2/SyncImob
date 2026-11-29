@@ -36,7 +36,8 @@ namespace backend.Controllers
         [HttpPost]
         public async Task<IActionResult> Criar([FromBody] UsuarioCriarRequest request)
         {
-            var usuario = await _service.CriarAsync(request);
+            var logado = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var usuario = await _service.CriarAsync(request, logado);
             return CreatedAtAction(nameof(Obter), new { id = usuario.Id }, usuario);
         }
 

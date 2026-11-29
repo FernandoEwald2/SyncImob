@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ChaveMenu, MenuPainel, Perfil, Usuario } from '../../models/usuario';
@@ -25,6 +25,13 @@ export class Usuarios implements OnInit {
   protected readonly usuarios = signal<Usuario[]>([]);
   protected readonly perfis = signal<Perfil[]>([]);
   protected readonly menus = signal<MenuPainel[]>([]);
+
+  /** Id do perfil Administrador (o perfil do sistema). */
+  private readonly perfilAdministradorId = computed(() => this.perfis().find((p) => p.sistema)?.id);
+  /** Quem não é administrador não dá o perfil Administrador a ninguém (a API também confere). */
+  protected readonly perfisEscolhiveis = computed(() =>
+    this.auth.administrador() ? this.perfis() : this.perfis().filter((p) => !p.sistema)
+  );
   protected readonly salvando = signal(false);
 
   /** Usuário em edição: null = formulário fechado, 'novo' = cadastro. */
@@ -64,6 +71,11 @@ export class Usuarios implements OnInit {
 
   protected ehEuMesmo(u: Usuario): boolean {
     return u.login === this.auth.login();
+  }
+
+  /** Usuários do perfil Administrador só são alterados por outro administrador. */
+  protected podeEditar(u: Usuario): boolean {
+    return this.auth.administrador() || u.perfilId !== this.perfilAdministradorId();
   }
 
   /** Só o perfil Administrador ativa/desativa, ninguém desativa a si mesmo e o usuário principal nunca é desativado. */

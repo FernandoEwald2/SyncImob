@@ -25,8 +25,13 @@ namespace backend.Services
 
         public async Task<UsuarioResponse?> ObterAsync(Guid id) => (await _usuarios.GetByIdQualquerAsync(id))?.ParaResponse(_principal);
 
-        public async Task<UsuarioResponse> CriarAsync(UsuarioCriarRequest request)
+        public async Task<UsuarioResponse> CriarAsync(UsuarioCriarRequest request, Guid usuarioLogadoId)
         {
+            var logado = await _usuarios.GetByIdAsync(usuarioLogadoId)
+                ?? throw new RegraNegocioException("Usuário inativo ou removido. Faça login novamente.");
+            if (request.PerfilId == Perfil.AdministradorId && !EhAdministrador(logado))
+                throw new RegraNegocioException(SoAdministradorDaPerfilAdministrador);
+
             var login = request.Login.Trim().ToLowerInvariant();
             if (await _usuarios.GetByLoginQualquerAsync(login) != null)
                 throw new RegraNegocioException($"Já existe um usuário com o login \"{login}\".");
@@ -81,12 +86,23 @@ namespace backend.Services
 
         /// <summary>
         /// Regras de quem pode mudar o quê ao editar um usuário:
+        ///   - só administradores alteram usuários do perfil Administrador ou dão esse perfil a alguém;
         ///   - ninguém desativa nem troca o próprio perfil (evita trancar a si mesmo do lado de fora);
         ///   - só quem tem o perfil Administrador ativa ou desativa usuários;
         ///   - o usuário principal (ADMIN_LOGIN) nunca é desativado e continua sempre no perfil Administrador.
         /// </summary>
         public static void ConferirAlteracao(Usuario alvo, UsuarioAtualizarRequest request, Usuario logado, UsuarioPrincipal principal)
         {
+            // Quem não é administrador não mexe em administradores (senão bastaria trocar a senha do admin e entrar
+            // como ele) nem promove alguém a administrador.
+            if (!EhAdministrador(logado))
+            {
+                if (alvo.PerfilId == Perfil.AdministradorId)
+                    throw new RegraNegocioException("Só usuários com o perfil Administrador podem alterar um administrador.");
+                if (request.PerfilId == Perfil.AdministradorId)
+                    throw new RegraNegocioException(SoAdministradorDaPerfilAdministrador);
+            }
+
             var mesmoUsuario = alvo.Id == logado.Id;
             var mudaSituacao = request.Ativo != alvo.Ativo;
 
@@ -102,9 +118,13 @@ namespace backend.Services
                 if (request.PerfilId != Perfil.AdministradorId) throw new RegraNegocioException($"O usuário principal ({alvo.Login}) precisa continuar com o perfil Administrador.");
             }
 
-            if (mudaSituacao && logado.PerfilId != Perfil.AdministradorId)
+            if (mudaSituacao && !EhAdministrador(logado))
                 throw new RegraNegocioException("Só usuários com o perfil Administrador podem ativar ou desativar usuários.");
         }
+
+        private const string SoAdministradorDaPerfilAdministrador = "Só usuários com o perfil Administrador podem dar o perfil Administrador a alguém.";
+
+        private static bool EhAdministrador(Usuario usuario) => usuario.PerfilId == Perfil.AdministradorId;
 
         /// <summary>Normaliza o e-mail (vazio = sem e-mail) e confere que nenhum outro usuário o usa.</summary>
         internal static async Task<string?> ValidarEmailAsync(IUsuarioRepository usuarios, string? emailInformado, Guid? usuarioId)

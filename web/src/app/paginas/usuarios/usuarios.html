@@ -56,7 +56,7 @@
           <label class="form-label" for="perfil">Perfil</label>
           <select id="perfil" class="form-select" formControlName="perfilId">
             <option value="" disabled>Escolha…</option>
-            @for (p of perfis(); track p.id) {
+            @for (p of perfisEscolhiveis(); track p.id) {
               <option [value]="p.id">{{ p.nome }}</option>
             }
           </select>
@@ -140,7 +140,10 @@
                 }
               </td>
               <td>{{ u.criadoEm | date: 'dd/MM/yyyy' }}</td>
-              <td class="text-end"><button class="btn btn-sm btn-outline-secondary" (click)="editarUsuario(u)">Editar</button></td>
+              <td class="text-end">
+                <button class="btn btn-sm btn-outline-secondary" (click)="editarUsuario(u)" [disabled]="!podeEditar(u)"
+                  [title]="podeEditar(u) ? 'Editar usuário' : 'Só usuários com o perfil Administrador podem alterar um administrador'">Editar</button>
+              </td>
             </tr>
           } @empty {
             <tr><td colspan="7" class="text-center text-secondary py-4">Nenhum usuário.</td></tr>

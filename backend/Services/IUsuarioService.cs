@@ -7,7 +7,7 @@ namespace backend.Services
     {
         Task<List<UsuarioResponse>> ListarAsync();
         Task<UsuarioResponse?> ObterAsync(Guid id);
-        Task<UsuarioResponse> CriarAsync(UsuarioCriarRequest request);
+        Task<UsuarioResponse> CriarAsync(UsuarioCriarRequest request, Guid usuarioLogadoId);
         Task<UsuarioResponse?> AtualizarAsync(Guid id, UsuarioAtualizarRequest request, Guid usuarioLogadoId);
     }
 
