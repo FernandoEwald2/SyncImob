@@ -1,5 +1,4 @@
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using backend.Models;
 using backend.Models.Responses;
@@ -73,14 +72,17 @@ namespace backend.Integracoes.Meta
 
             foreach (var parte in itens.Chunk(TamanhoLote))
             {
-                var corpo = new
+                // Formulário com "requests" em JSON, como na documentação da Meta. JSON enviado com
+                // PostAsJsonAsync vai sem Content-Length (chunked) e a Graph API não lê o corpo:
+                // responde "(#100) The parameter requests is required".
+                using var corpo = new FormUrlEncodedContent(new Dictionary<string, string>
                 {
-                    item_type = "PRODUCT_ITEM",
-                    allow_upsert = true,
-                    requests = parte
-                };
+                    ["item_type"] = "PRODUCT_ITEM",
+                    ["allow_upsert"] = "true",
+                    ["requests"] = JsonSerializer.Serialize(parte),
+                });
 
-                using var resposta = await client.PostAsJsonAsync($"{Base(config)}/items_batch", corpo, ct);
+                using var resposta = await client.PostAsync($"{Base(config)}/items_batch", corpo, ct);
                 var json = await LerRespostaAsync(resposta, ct);
 
                 if (json.TryGetProperty("handles", out var hs))
