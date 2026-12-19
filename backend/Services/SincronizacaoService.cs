@@ -307,7 +307,8 @@ namespace backend.Services
                         log.Erros++;
                         continue;
                     }
-                    imovel.HashEnviado = imovel.HashConteudo;
+                    // Hash do que acabou de ir para a Meta (o gravado na importação pode ter outro formato)
+                    imovel.HashEnviado = ImovelRegras.CalcularHash(imovel);
                     imovel.UltimaSincronizacaoEm = agora;
                     imovel.UltimoErro = null;
                     ImovelRegras.AtualizarStatus(imovel);

@@ -36,9 +36,16 @@ namespace backend.Services
         /// Hash de tudo o que vai para o catálogo. Se mudar, o imóvel precisa ser reenviado.
         /// </summary>
         public static string CalcularHash(Imovel i) => HashHelper.Sha256(string.Join("|",
-            i.RetailerId, i.TituloEfetivo, i.DescricaoEfetiva, i.PrecoEfetivo, i.TipoNegocio, i.TipoImovel,
-            i.Cidade, i.Bairro, i.Uf, i.Quartos, i.Banheiros, i.Vagas, i.AreaM2, i.UrlAnuncio,
+            i.RetailerId, i.TituloEfetivo, i.DescricaoEfetiva, Numero(i.PrecoEfetivo), i.TipoNegocio, i.TipoImovel,
+            i.Cidade, i.Bairro, i.Uf, i.Quartos, i.Banheiros, i.Vagas, Numero(i.AreaM2), i.UrlAnuncio,
             string.Join(",", i.Imagens)));
+
+        /// <summary>
+        /// Decimal sem zeros à direita e sem depender da cultura: o banco (numeric(14,2)) devolve
+        /// 450000.00 para o 450000 lido do anúncio, e o hash tem que ser o mesmo nos dois casos.
+        /// </summary>
+        private static string Numero(decimal? valor) =>
+            valor?.ToString("0.##########", System.Globalization.CultureInfo.InvariantCulture) ?? "";
 
         /// <summary>Se o imóvel deveria estar visível no catálogo do WhatsApp.</summary>
         public static bool DeveEstarNoCatalogo(Imovel i) => i.Ativo && !i.RemovidoNaOlx && i.SincronizarNoCatalogo;

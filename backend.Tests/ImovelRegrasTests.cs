@@ -32,6 +32,22 @@ namespace backend.Tests
         }
 
         [Fact]
+        public void AposEnvio_PrecoComCasasDecimaisDoBanco_FicaSincronizado()
+        {
+            var imovel = NovoImovel();
+            imovel.AreaM2 = 120m;
+            ImovelRegras.AtualizarStatus(imovel);
+
+            // O PostgreSQL (numeric(14,2)) devolve o mesmo valor com 2 casas decimais
+            imovel.Preco = 500000.00m;
+            imovel.AreaM2 = 120.00m;
+            imovel.HashEnviado = imovel.HashConteudo;
+            ImovelRegras.AtualizarStatus(imovel);
+
+            Assert.Equal(StatusImovel.Sincronizado, imovel.Status);
+        }
+
+        [Fact]
         public void AposEnvio_SemMudanca_FicaSincronizado_EComMudanca_VoltaPendente()
         {
             var imovel = NovoImovel();
